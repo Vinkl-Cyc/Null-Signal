@@ -4,7 +4,7 @@
 // Incrementing CACHE_VERSION will kick off the install event and force
 // previously cached resources to be updated from the network.
 /** @type {string} */
-const CACHE_VERSION = '1796012633|96005025';
+const CACHE_VERSION = '1796020799|105446759';
 /** @type {string} */
 const CACHE_PREFIX = 'Null Signal-sw-cache-';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
