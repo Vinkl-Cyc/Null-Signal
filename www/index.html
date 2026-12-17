@@ -219,6 +219,7 @@ body.lefty #btnB{right:auto;left:108px}body.talkp #btnB{display:none}
 </style>
 </head>
 <body>
+<script src="tier2.js"></script>
 <div id="rot" aria-live="polite"><div class="ph"></div><div>Turn your phone sideways to play</div><small>Null Signal plays in landscape</small></div>
 <div id="stage">
   <canvas id="c" width="356" height="200"></canvas>
@@ -771,6 +772,7 @@ var AMB_NAMED={meadow:{birds:.8,wind:.35},river:{birds:.6,water:.5,wind:.25},sea
 document.addEventListener('visibilitychange',function(){if(document.hidden)A.pause();else A.resume()});
 ['pointerdown','touchend','click','keydown'].forEach(function(n){document.addEventListener(n,function(){if(n!=='pointerdown')iosSession();if(ctx&&ctx.state!=='running'&&ctx.state!=='closed'){var p=ctx.resume();if(p&&p.catch)p.catch(function(){})}},{passive:true,capture:true})});
 window.addEventListener('pagehide',A.pause);window.addEventListener('pageshow',function(){A.resume()});
+A.addTracks=function(o){for(var k in o)FDUR[k]=o[k]};
 window.NSAudio=A;
 })();
 
@@ -28757,6 +28759,7 @@ if(window.NS_HD)Object.keys(window.NS_HD).forEach(k=>{const im=new Image();im.on
 hudUp();requestAnimationFrame(loop);
 window.__game={tod:()=>({from:todFrom,cur:todCur,TK:TK}),hunt:(k,n,f)=>hunt(k,n,'Test Wi-Fi',allQ(),r=>{window.__lastHunt=r||{}},f),qr:{start:()=>qrStart(),end:w=>qrEnd(w)},t1:(typeof t1!=='undefined'?t1:null),world:{sees:sees,zoneNow:()=>zoneNow(),getMap:getMap,MAPS:MAPS,MAPDEF:MAPDEF,setFlag:setFlag,qState:qState,applyAllGates:applyAllGates,CHAPTERS:CHAPTERS,openEast:v=>{if(v===false)delete st.flags.dbg_open;else st.flags.dbg_open=1;applyAllGates()},travelTo:(id,x,y)=>{const m=getMap(id);go(m,[x,y],{keep:1})},ds:()=>ds,wlock:()=>wlock,save:save,cdx:()=>st.codex,restStop:restStop},art:{T:T,B:B,S:S,I:I,L:L,smallBy:smallBy},nm:nm,hd:heroSpr,cleanName:cleanName,tPick:()=>tPick,npcs:()=>scn.npcs,hudUp:hudUp,openMenu:openMenu,sprites:sprites,castBy:castBy,pl:pl,st:st,inp:inp,keys:keys,action:action,scene:()=>scn,TOWN:TOWN,room:room,go:go,talk:()=>talk,busy:()=>busy,blockedBox:blockedBox,view:()=>[VW,VH,SC],render:render,flush:()=>g.getImageData(0,0,1,1),cam:cam,time:()=>time};
 
+;(window.NS_PACKS||[]).forEach(function(p){try{eval('('+p+')')()}catch(e){console.error('pack failed',e)}});
 })();});
 </script>
 <script>if('serviceWorker' in navigator&&location.protocol.startsWith('http')){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
