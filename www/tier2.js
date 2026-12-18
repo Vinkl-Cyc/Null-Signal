@@ -36238,7 +36238,9 @@ function md5hex(msg) {
 
 /* ====== Rig OS (rigos): the Rig boots into a menu of apps. Each app launches another game on the hero's OWN devices. ======
    opts: {network, malware, level (ignored), onEnd,
-          apps:[ids] (default all six: wifi, ports, packets, hash, radio, script; game ids such as handshake or terminal2 are accepted too),
+          apps:[ids] (default all six: wifi, ports, packets, hash, radio, script; game ids such as handshake or terminal2 are accepted too).
+                An entry may also be an object { id, name, sub, game, glyph, color, opts } (Tier 3 adds accessory apps this way); only id and game are needed,
+                the rest default to the id, an empty sub line, the first two letters, a grey colour and {}. Strings work exactly as before.),
           embedded, nested}
    Apps run one at a time through window.NSGames[game].start({...embedded:true, nested:true, onEnd}); closing an app (its end card or its
    Exit button) returns to the Rig menu. If an app's game is not loaded the tile says "not installed" and nothing breaks.
@@ -36280,8 +36282,17 @@ function start(opts) {
   if (staleCheck()) return;
   opts = opts || {};
   injectCss();
-  var want = Array.isArray(opts.apps) && opts.apps.length ? opts.apps.map(String) : null;
-  var apps = want ? want.map(function (k) { return RO_APPS.filter(function (a) { return a.id === k || a.game === k; })[0]; }).filter(Boolean) : RO_APPS.slice();
+  var want = Array.isArray(opts.apps) && opts.apps.length ? opts.apps : null;
+  function objApp(o) {
+    if (!o || typeof o !== 'object' || !o.id || !o.game) return null;
+    var id = String(o.id), nm = o.name == null ? id : String(o.name);
+    return { id: id, name: nm, sub: o.sub == null ? '' : String(o.sub), game: String(o.game), glyph: o.glyph == null ? nm.slice(0, 2) : String(o.glyph), color: o.color ? String(o.color) : '#a9b0d0', opts: (o.opts && typeof o.opts === 'object') ? o.opts : {} };
+  }
+  var apps = want ? want.map(function (k) {
+    if (k && typeof k === 'object') return objApp(k);
+    k = String(k);
+    return RO_APPS.filter(function (a) { return a.id === k || a.game === k; })[0];
+  }).filter(Boolean) : RO_APPS.slice();
   if (!apps.length) apps = RO_APPS.slice();
   var S = { screen: 'boot', app: null, run: 0, done: {}, over: false, opened: 0, startedAt: 0 };
   var sh = Shell(opts, { title: 'Rig OS', hint: hint, closable: !!opts.embedded, onExit: function () { powerOff(true); }, nested: !!opts.nested });
@@ -36402,7 +36413,10 @@ function start(opts) {
     if (S.screen === 'home') return 'Open any app. Each one trains a skill from Tier 2 on your OWN devices. When you are done, press Power off.';
     return 'Pick an app from the menu.';
   }
-  sh.key({ '1': function () { keyApp(0); }, '2': function () { keyApp(1); }, '3': function () { keyApp(2); }, '4': function () { keyApp(3); }, '5': function () { keyApp(4); }, '6': function () { keyApp(5); }, p: function () { if (S.screen === 'home') powerOff(false); } });
+  // number keys 1-9 then 0 open the first ten apps (Tier 3 adds accessory apps after the six Tier 2 ones); every tile is also a button, so Tab + Enter reaches all of them
+  var KEYS = { p: function () { if (S.screen === 'home') powerOff(false); } };
+  '1234567890'.split('').forEach(function (d, i) { KEYS[d] = function () { keyApp(i); }; });
+  sh.key(KEYS);
   function keyApp(i) { if (S.screen === 'home' && apps[i] && !document.querySelector('[data-act=rule-modal]')) openApp(apps[i]); }
   sh.debug({
     state: function () { return { screen: S.screen, app: S.app && S.app.id, done: Object.keys(S.done), apps: apps.map(function (a) { return a.id; }), missing: apps.filter(function (a) { return !installed(a); }).map(function (a) { return a.id; }), opened: S.opened, over: S.over }; }
