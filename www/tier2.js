@@ -25803,15 +25803,17 @@ window.NS_T2 = window.NS_T2 || {};
       if (kind === 'br_soc') { A.music('soc', o); A.ambience(null); return; }
       if (kind === 'br_power' && window.NS_T2 && NS_T2.blackout && NS_T2.blackout()) { A.music('lock', o); A.ambience(null); return; } return baseRoom.apply(A, arguments); };
   } else { A.TRACK_FOR_MAP.crossway = 'scholars_reach'; A.TRACK_FOR_MAP.mintford = 'scholars_reach'; A.TRACK_FOR_MAP.lumenBay = 'brightwater'; A.TRACK_FOR_MAP.beaconridge = 'copperline'; A.TRACK_FOR_MAP.hollowPines = 'fernwick'; }
-  A.TRACK_FOR_MAP.route8 = 'route_b'; A.TRACK_FOR_MAP.route9 = 'route_b'; A.TRACK_FOR_MAP.route10 = 'route_b';
   A.AMBIENCE_FOR_MAP.lumenBay = { sea: .45, city: .35, birds: .25, wind: .15 }; A.AMBIENCE_FOR_MAP.route9 = { sea: .6, wind: .4, birds: .3 };
   A.AMBIENCE_FOR_MAP.hollowPines = { birds: .6, wind: .35 }; A.AMBIENCE_FOR_MAP.route10 = { birds: .75, wind: .4, water: .2 };
   A.AMBIENCE_FOR_MAP.mintford = { birds: .4, city: .35, water: .25, wind: .1 };
   A.AMBIENCE_FOR_MAP.route8 = { birds: .7, water: .45, wind: .3 };
-  A.TRACK_FOR_MAP.route7 = 'route_b'; A.TRACK_FOR_MAP.route11 = 'route_b';
   A.AMBIENCE_FOR_MAP.beaconridge = { city: .45, factory: .25, wind: .2 }; A.AMBIENCE_FOR_MAP.route11 = { water: .45, wind: .45, birds: .4 };
   A.AMBIENCE_FOR_MAP.crossway = { birds: .45, city: .45, wind: .15 };
   A.AMBIENCE_FOR_MAP.route7 = { birds: .8, wind: .4 };
+  // Martin's rule: no more than 3 routes share a track. Routes 1-3 share route_a and 4-6 share route_b (Tier 1);
+  // each Tier 2 route plays the theme of the town it leads to (one route per town theme), like Tier 3 does.
+  const TM = A.TRACK_FOR_MAP;
+  TM.route7 = TM.crossway; TM.route8 = TM.mintford; TM.route9 = TM.lumenBay; TM.route10 = TM.hollowPines; TM.route11 = TM.beaconridge;
 });
 
 /* ---- src/world/cast.js ---- */
