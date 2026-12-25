@@ -288,7 +288,7 @@ window.NS_POLISH = window.NS_POLISH || { missed: [] };
     sky0(g, VW, VH, dt, cx, cy); if (scn.indoor) return; const D = dark(), nm = isNightMap(), t = time / 1000, mo = st.motion;
     if (D > .1) { g.save(); g.globalCompositeOperation = 'lighter'; const fl = 1 + (mo ? Math.sin(t * 2.3) * .03 : 0);
       for (const o of lampsOf(scn)) { const x = o[0] - cx, y = o[1] - cy; if (x < -60 || x > VW + 60 || y < -60 || y > VH + 60) continue; g.globalAlpha = D * fl; const a = glow(44, '255,186,104'); g.drawImage(a, x - 44, y - 26); g.globalAlpha = D * .9; g.drawImage(glow(12, '255,226,160'), x - 12, y - 12); }
-      for (const o of scn.objs) { if (o.fa && o.fa === ZA.neon) { const i = mo ? Math.floor(time / (o.fs || 400)) % o.fa.length : 0, x = o.x - cx, y = o.y - cy; if (x > -60 && x < VW + 60 && y > -60 && y < VH + 60) { g.globalAlpha = D * .55; g.drawImage(glow(40, ['74,224,240', '240,96,192', '248,224,96'][i]), x - 23, y - 26); g.globalAlpha = D * .8; g.drawImage(o.fa[i], 0, 0, 34, 25, x, y, 34, 25); } continue; } if (!o.bld) continue; const x = o.x - cx + o.img.width / 2, y = o.sy - cy; if (x < -90 || x > VW + 90 || y < -90 || y > VH + 90) continue; g.globalAlpha = D * .62; g.drawImage(glow(54, '255,170,92'), x - 54, y - 36); }
+      for (const o of scn.objs) { if (o.fa && o.fa === ZA.neon) { const i = mo ? Math.floor(time / (o.fs || 400)) % o.fa.length : 0, x = o.x - cx, y = o.y - cy; if (x > -60 && x < VW + 60 && y > -60 && y < VH + 60) { g.globalAlpha = D * .55; g.drawImage(glow(40, ['74,224,240', '240,96,192', '248,224,96'][i]), x + o.img.width / 2 - 40, y - 23); g.globalAlpha = D * .8; g.drawImage(o.fa[i], 0, 0, o.img.width, 30, x, y, o.img.width, 30); } continue; } if (!o.bld) continue; const x = o.x - cx + o.img.width / 2, y = o.sy - cy; if (x < -90 || x > VW + 90 || y < -90 || y > VH + 90) continue; g.globalAlpha = D * .62; g.drawImage(glow(54, '255,170,92'), x - 54, y - 36); }
       if (nm) { g.globalAlpha = .34 * fl; g.drawImage(glow(46, '96,214,226'), pl.x - cx - 46, pl.y - cy - 52); } g.restore(); }
     if (nm && mo && PO.q > 0) { g.save(); for (let k = 1; k < 2; k++) { g.globalAlpha = .5; const s = 1, ox = -(((cx * s + t * (k ? 9 : 5)) % 256) + 256) % 256, yy = (k ? VH * .52 : VH * .02); for (let x = ox; x < VW; x += 256) g.drawImage(fogTex, x, yy); } g.restore(); }
     if (mo) { // dust under running feet; pollen by day, fireflies by night
@@ -420,6 +420,13 @@ window.NS_POLISH.cast4 = {"Hale": {"src": "data:image/png;base64,iVBORw0KGgoAAAA
 (window.NS_PACKS = window.NS_PACKS || []).push(function polishCast() {
   const D = window.NS_POLISH.cast4 || {};
   Object.keys(D).forEach(k => { const im = new Image(); im.onload = () => { const go = n => { if (!(heroSpr[k] && heroSpr[k].idle) && n) return setTimeout(() => go(n - 1), 150); heroSpr[k] = hdSet(im, D[k]); }; go(80); }; im.src = D[k].src; });
+  // Director Null: silver hair and a pale face, as in his portrait
+  const silver = (c, d) => { const w = c.width, h = c.height, g = c.getContext('2d'), id = g.getImageData(0, 0, w, h), p = id.data; let top = 0; while (top < h) { let q = 0; for (let x = 0; x < w; x++) if (p[(top * w + x) * 4 + 3] > 200) q = 1; if (q) break; top++; } const s = w / 48, a0 = p.slice(), clr = (x, y) => x < 0 || y < 0 || x >= w || y >= h || a0[(y * w + x) * 4 + 3] < 200, rim = (x, y) => clr(x - 1, y) || clr(x + 1, y) || clr(x, y - 1) || clr(x, y + 1);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4; if (p[i + 3] < 200) continue; const r = p[i], v = p[i + 1], b = p[i + 2], mx = Math.max(r, v, b), mn = Math.min(r, v, b), l = (r + v + b) / 3, ry = (y - top) / s, rx = x / s;
+      if (r - b > 24 && r > 90 && ry < 40) { const k = Math.min(1, l / 190), f = [240, 216, 206], sh = [168, 124, 132]; p[i] = sh[0] + (f[0] - sh[0]) * k; p[i + 1] = sh[1] + (f[1] - sh[1]) * k; p[i + 2] = sh[2] + (f[2] - sh[2]) * k; if (l > 175) { p[i] = 246; p[i + 1] = 228; p[i + 2] = 218; } }
+      else if (mx - mn < 46 && l > 44 && !rim(x, y) && (d === 'up' ? ry < 21 : d === 'down' ? ry < 11 : ry < 11 || (ry < 19 && (d === 'right' ? rx < 21 : rx > 27)))) { const k = Math.min(1, (l - 44) / 150), a = [138, 144, 166], z = [250, 251, 255]; for (let n = 0; n < 3; n++) p[i + n] = a[n] + (z[n] - a[n]) * Math.pow(k, .7); if (d === 'up' && ((x / s | 0) * 3 + (y / s | 0)) % 7 === 0) for (let n = 0; n < 3; n++) p[i + n] *= .88; } }
+    g.putImageData(id, 0, 0); };
+  const dn = n => { const o = heroSpr['Director Null']; if (!(o && o.idle && o.idle.down)) return n && setTimeout(() => dn(n - 1), 200); if (o._silver) return; o._silver = 1; const did = new Set(); for (const k of ['idle', 'walk', 'run']) if (o[k]) for (const d in o[k]) (Array.isArray(o[k][d]) ? o[k][d] : [o[k][d]]).forEach(c => { if (c && c.getContext && !did.has(c)) { did.add(c); silver(c, d); } }); }; dn(100);
 });
 
 /* ---- p8_battle.js ---- */
@@ -508,13 +515,18 @@ window.NS_POLISH.cast4 = {"Hale": {"src": "data:image/png;base64,iVBORw0KGgoAAAA
   let cur = null, nextGame = null; const PXS = 3;
   const wrapStart = (o, name) => { if (!o || typeof o.start !== 'function' || o.start._ns) return; const f = o.start; o.start = function (opt) { nextGame = { name, opt }; try { return f.apply(this, arguments); } finally { scan(); nextGame = null; } }; o.start._ns = 1; };
   const scan = () => { for (const e of document.body.children) { if (e._nsbk || e.nodeType !== 1 || typeof e.className !== 'string') continue; const m = /(?:^|\s)([a-z0-9_]+)-ov(?:\s|$)/.exec(e.className); if (m && getComputedStyle(e).zIndex >= '1000') mount(e, m[1]); } };
-  const css = document.createElement('style'); css.textContent = '.ns-bk{isolation:isolate}.ns-bk>canvas.ns-place{position:absolute;inset:0;width:100%;height:100%;z-index:-1;opacity:.74;image-rendering:pixelated;pointer-events:none}.ns-bk>canvas.ns-fx{position:absolute;inset:0;width:100%;height:100%;z-index:70;image-rendering:pixelated;pointer-events:none}' +
+  const css = document.createElement('style'); css.textContent = '.ns-edge{text-shadow:0 1px 0 #080a20,1px 0 0 #080a20,-1px 0 0 #080a20,0 -1px 0 #080a20,0 0 5px #080a20,0 0 8px #080a20!important}.ns-edge button,.ns-edge [class*=card]{text-shadow:none}.wire-ov b{text-shadow:none}.wire-ov b.ns-dk{color:#8a5a00!important}.ns-bk .rd-fb.rd-bad{color:#b3202e!important}.ns-bk .sc-side .sc-nu{color:#3a4270!important}.ns-bk .sc-side .sc-id{color:#96480a!important}.ns-bk .sc-side .sc-tm{color:#0d6b3a!important}'+'.ns-bk{isolation:isolate}.ns-bk>canvas.ns-place{position:absolute;inset:0;width:100%;height:100%;z-index:-1;opacity:.74;image-rendering:pixelated;pointer-events:none}.ns-bk>canvas.ns-fx{position:absolute;inset:0;width:100%;height:100%;z-index:70;image-rendering:pixelated;pointer-events:none}' +
     '@keyframes nsHit{0%{filter:brightness(3) saturate(0);transform:translateX(6px)}25%{filter:brightness(2);transform:translateX(-5px)}50%{filter:none;transform:translateX(3px)}100%{filter:none;transform:none}}@keyframes nsLunge{0%{transform:none}35%{transform:translateX(16px) scale(1.18)}100%{transform:none}}.ns-hit{animation:nsHit .38s steps(6)!important}.ns-lunge{animation:nsLunge .34s ease-out!important}'; document.head.appendChild(css);
   const dress = p => { const id = 'nsbk-' + p; if (document.getElementById(id)) return; const s = document.createElement('style'), q = '.' + p + '-ov.ns-bk .' + p; s.id = id;
     s.textContent = q + '-top{background:rgba(22,26,50,.9)!important}' + q + '-info{background:rgba(24,28,52,.93)!important}' + (p === 'mz' ? '.mz-none' : q + '-cover,.ns-bk .cl-card,.ns-bk .wk-card,.ns-bk .xr-intro,.ns-bk .sg-cw,.ns-bk .td-cw') + '{background:linear-gradient(rgba(9,12,34,.4),rgba(9,12,34,.4)),var(--ns-place) center/100% 100% no-repeat!important;image-rendering:pixelated}.ns-bk.ns-bk .ph-cover.ph-cover,.ns-bk .cl-card{background:radial-gradient(ellipse 46% 52% at 50% 50%,rgba(9,12,34,.72) 55%,rgba(9,12,34,0) 100%),linear-gradient(rgba(9,12,34,.4),rgba(9,12,34,.4)),var(--ns-place) center/100% 100% no-repeat!important}.ns-bk .ph-cover,.ns-bk .cl-card{text-shadow:0 1px 0 #080a20,0 0 5px #080a20,0 0 5px #080a20}.ns-bk .cl-card button,.ns-bk .ph-cover button{text-shadow:none}.ns-bk .sg-arena{background:rgba(10,14,42,.4)!important}' + q + '-cr{background:rgba(16,20,46,.66)!important}' + q + '-crb{background:rgba(9,12,34,.72)!important}' + q + '-cr [class*="$crs"]{width:72px!important;height:72px!important;image-rendering:pixelated;flex:0 0 auto}' + '.' + p + '-ov.ns-bk .' + p + '-m-smug [class*="$crs"]{animation:' + p + '-smugk 1.1s ease-in-out infinite}' + '.' + p + '-ov.ns-bk .' + p + '-m-mad [class*="$crs"]{animation:' + p + '-madk .45s 2}' + q + '-cr [class*="$crs"],' + q + '-cr .' + p + '-crs{border-color:transparent!important;background:radial-gradient(ellipse 46% 13% at 50% 90%,rgba(150,176,255,.5) 0 60%,rgba(150,176,255,.18) 61% 100%,transparent 101%)!important}'; document.head.appendChild(s); };
+  // words that stand straight on the painted place get a dark edge; words too dark for it get a light colour
+  const seen = new WeakSet(), rgb = c => (c.match(/[\d.]+/g) || []).map(Number);
+  const edges = root => { const go = () => { if (!root.isConnected) return; for (const e of root.querySelectorAll('*')) { if (seen.has(e) || e.nodeName === 'BUTTON' || e.nodeName === 'CANVAS') continue; let own = 0; for (const n of e.childNodes) if (n.nodeType === 3 && n.data.trim()) { own = 1; break; } if (!own) continue; seen.add(e);
+      let p = e, card = 0; for (; p && p !== root; p = p.parentElement) { const s = getComputedStyle(p), b = rgb(s.backgroundColor); if ((b.length < 4 && b.length) || b[3] > .5 || p.nodeName === 'BUTTON' || (/gradient/.test(s.backgroundImage) && !/url/.test(s.backgroundImage))) { card = 1; break; } } if (card) { if (e.nodeName === 'B' && p.nodeName !== 'BUTTON') { const w = rgb(getComputedStyle(p).backgroundColor); if (w.length && w[0] + w[1] + w[2] > 690) e.classList.add('ns-dk'); } continue; }
+      e.classList.add('ns-edge'); const k = rgb(getComputedStyle(e).color), l = (.3 * k[0] + .59 * k[1] + .11 * k[2]); if (l < 120) e.style.color = '#cfe0ff'; else if (k[0] === 169 && k[1] === 176) e.style.color = '#d9dff4'; } setTimeout(go, 260); }; go(); };
   const mount = (root, prefix) => { root._nsbk = 1; const ng = nextGame || {}, name = ng.name || prefix, sprite = ng.opt && ng.opt.malware && (ng.opt.malware.sprite || ng.opt.malware.name || ''); let place = placeOf[name] || 'city'; if (/null|signalcore|takeover/i.test(String(sprite))) place = 'tower';
     root.classList.add('ns-bk'); dress(prefix); const W = Math.ceil(innerWidth / PXS), H = Math.ceil(innerHeight / PXS), P = paint(place, W, H, 3 + name.length), a = cv(W, H); a.className = 'ns-place'; const g = a.getContext('2d'); g.drawImage(P.c, 0, 0); root.insertBefore(a, root.firstChild); root.style.setProperty('--ns-place', 'url(' + P.c.toDataURL() + ')');
-    const fx = cv(W, H); fx.className = 'ns-fx'; root.appendChild(fx); const me = cur = { root, prefix, name, place, W, H, fx, g: fx.getContext('2d'), parts: [], rings: [], flash: 0, wipe: still() ? 0 : 1, last: 0, tap: null, raf: 0, prev: cur };
+    edges(root); const fx = cv(W, H); fx.className = 'ns-fx'; root.appendChild(fx); const me = cur = { root, prefix, name, place, W, H, fx, g: fx.getContext('2d'), parts: [], rings: [], flash: 0, wipe: still() ? 0 : 1, last: 0, tap: null, raf: 0, prev: cur };
     root.addEventListener('pointerdown', e => { me.tap = [e.clientX / PXS, e.clientY / PXS, performance.now()]; }, true);
     if (!still()) { const tick = () => { if (!root.isConnected) return; const t = performance.now(); for (const l of P.lights) { const on = ((t / l[5] + l[6]) % 1) < .5; if (l[7] === on) continue; l[7] = on; if (on) { g.fillStyle = l[4]; g.fillRect(l[0], l[1], l[2], l[3]); } else g.drawImage(P.c, l[0], l[1], l[2], l[3], l[0], l[1], l[2], l[3]); } setTimeout(tick, 140); }; tick(); run(me); } };
   const live = () => { while (cur && !cur.root.isConnected) cur = cur.prev; return cur; };
@@ -717,3 +729,1208 @@ window.NS_POLISH.cast4 = {"Hale": {"src": "data:image/png;base64,iVBORw0KGgoAAAA
   const bm1 = buildMap; buildMap = function (def) { const sc = bm1.apply(this, arguments), G = []; sc.objs.forEach(o => { if (o.fa && o.fa === ZA.fire) G.push(o); }); if (G.length) { const l = lampsOf(sc).slice(); G.forEach(o => l.push([o.x + o.img.width / 2, o.y + 12])); sc._lamps = l; } return sc; };
   PO.life = Object.keys(SCENES).length;
 });
+
+/* ---- pb_volume.js ---- */
+/* Polish pack 11 (file pb_: must load after pa_): volume. Everything on the maps is seen like the houses are: from the front and a little above. So a thing shows its TOP
+ * (light), its front, a darker right side, and throws a shadow to the right. lift() raises a front-only picture into a solid; tents, benches, tables and beds are redrawn. */
+(window.NS_PACKS = window.NS_PACKS || []).push(function polishVolume() {
+  const INK = [38, 32, 48], SHADE = 'rgba(20,50,50,.3)', bag = { S, Z: ZA, N: NA, T, B };
+  const get = n => { const a = n.split('.'); return bag[a[0]] && bag[a[0]][a[1]]; }, was = new Map(), names = Object.create(null);
+  for (const b in bag) for (const k in bag[b]) names[b + '.' + k] = bag[b][k];
+  const set = (n, v) => { const a = n.split('.'); bag[a[0]][a[1]] = v; };
+  const hexA = (d, i) => [d[i], d[i + 1], d[i + 2]], up = (c, k) => c.map(v => Math.round(k >= 0 ? v + (255 - v) * k : v * (1 + k)));
+  const dark = c => c[0] + c[1] + c[2] < 150;
+  /* o: d depth, x0/x1 columns, y1 lowest top edge that still counts, k light of the top, side width of the shaded side, sh [x, w] shadow under the thing, legs [[x, w, from, to]] back legs */
+  const lift = (im, o) => {
+    const d = o.d, P = 5, W = im.width + P * 2, H = im.height + d, c = cv(W, H), g = c.getContext('2d'); g.drawImage(im, P, d);
+    const id = g.getImageData(0, 0, W, H), p = id.data, A = (x, y) => p[(y * W + x) * 4 + 3], base = im.height + d;
+    for (let i = 0; i < p.length; i += 4) if (p[i + 3] < 200 && p[i] + p[i + 1] + p[i + 2] < 240 && (i / 4 / W | 0) > H * .55) p[i + 3] = 0;   // the old flat shade
+    let bot = 0, lx = W, rx = 0; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (A(x, y) > 200) { bot = Math.max(bot, y); lx = Math.min(lx, x); rx = Math.max(rx, x); }
+    const src = p.slice(), q = (x, y, k) => { const i = (y * W + x) * 4; p[i] = k[0]; p[i + 1] = k[1]; p[i + 2] = k[2]; p[i + 3] = 255; };
+    const x0 = (o.x0 == null ? 0 : o.x0) + P, x1 = (o.x1 == null ? im.width - 1 : o.x1) + P, y1 = (o.y1 == null ? 1e3 : o.y1) + d, S0 = (x, y) => src[(y * W + x) * 4 + 3] > 200;
+    const edge = []; for (let x = x0; x <= x1; x++) { let y = 0; while (y < H && !S0(x, y)) y++; edge[x] = y < H && y <= y1 ? y : -1; }
+    for (let x = x0; x <= x1; x++) { const e = edge[x]; if (e < 0) continue; let y = e; while (y < e + 3 && dark(hexA(src, (y * W + x) * 4))) y++; let col = hexA(src, (y * W + x) * 4); if (o.top) col = o.top; if (dark(col) && !o.top) col = up(col, .12);
+      const L = edge[x - 1] == null || edge[x - 1] < 0 || edge[x - 1] > e + 1, R = edge[x + 1] == null || edge[x + 1] < 0 || edge[x + 1] > e + 1;
+      for (let j = 1; j <= d; j++) { const yy = e - j; if (yy < 0 || S0(x, yy)) break; q(x, yy, j === d || L || R ? INK : up(col, (o.k == null ? .34 : o.k) + (j === d - 1 ? -.12 : 0) + (o.rib && (x - x0) % o.rib === 0 ? -.2 : 0))); }
+      if (d && !L && !R && y > e) for (let yy = e; yy < y; yy++) q(x, yy, up(col, .62));   // the lit front lip in place of the ink line
+    }
+    if (o.side !== 0) { const s = o.side || 2; for (let y = 0; y < H; y++) { if (o.sy && (y < o.sy[0] + d || y > o.sy[1] + d)) continue; let x = Math.min(x1, W - 1); while (x > x0 && !S0(x, y)) x--; for (let n = 0; n <= s; n++) { const i = (y * W + x - n) * 4; if (S0(x - n, y) && !dark(hexA(p, i))) { p[i] *= .74; p[i + 1] *= .74; p[i + 2] *= .8; } } } }
+    g.putImageData(id, 0, 0); g.globalCompositeOperation = 'destination-over';
+    for (const l of o.legs || []) { g.fillStyle = '#26203a'; g.fillRect(l[0] + P, l[2], l[1], l[3] - l[2] + d); }
+    const sx = o.sh ? o.sh[0] + P : lx + 2, sw = o.sh ? o.sh[1] : rx - lx + 1, sh = Math.max(3, Math.min(6, (d >> 1) + 2)); g.fillStyle = SHADE; g.fillRect(sx, bot - sh + 2, sw + 2, sh); g.fillRect(sx + 2, bot - sh - 0, sw + 2, sh);
+    g.globalCompositeOperation = 'source-over'; return c; };
+  const L = (n, o) => { const v = get(n); if (!v) return (window.NS_POLISH.missed || []).push('volume ' + n); set(n, Array.isArray(v) ? v.map(i => lift(i, o)) : lift(v, o)); };
+  // boxes and cabinets
+  L('S.vend', { d: 6 }); L('S.bin', { d: 3 }); L('S.cable', { d: 4 }); L('Z.pump', { d: 5 }); L('Z.servers', { d: 7, k: .22 }); L('Z.hives', { d: 4 }); L('Z.booth', { d: 8, y1: 8 }); L('Z.toolkit', { d: 4 });
+  ['Z.cont1', 'Z.cont2', 'Z.cont3', 'Z.cont4'].forEach(n => L(n, { d: 11, side: 3, rib: 6 })); L('N.crates', { d: 6 }); L('Z.stack', { d: 6 }); L('Z.barrels', { d: 5 }); L('N.bale', { d: 5 }); L('Z.lobster', { d: 4 });
+  L('Z.conveyor', { d: 6 }); L('Z.pillar', { d: 3 }); L('Z.gateClosed', { d: 0, side: 1 }); L('S.gate', { d: 3, side: 1 }); L('Z.pipes', { d: 3 });
+  // roofs
+  L('S.bus', { d: 10, y1: 3 }); L('Z.truckstop', { d: 14, x1: 90, rib: 8 }); ['Z.skBr40', 'Z.skBr66', 'Z.skBr62', 'Z.skBr228'].forEach(n => get(n) && L(n, { d: 6, side: 0, sh: [0, 0] })); L('N.kiosk', { d: 4, x0: 14, x1: 32, y1: 4 }); L('Z.beachkiosk', { d: 4, y1: 4 });
+  // boards on legs
+  L('Z.mcScreen', { d: 8, side: 3, sy: [0, 42], legs: [[19, 3, 42, 56], [56, 3, 42, 56]], top: [104, 100, 132], k: .2 }); L('Z.t3Bill', { d: 7, side: 3, sy: [0, 32], legs: [[17, 2, 32, 41], [53, 2, 32, 41]], k: .3 }); L('Z.neon', { d: 5, sy: [0, 25], top: [92, 92, 120], k: .2 });
+  L('Z.noticeboard', { d: 5, sy: [0, 20], legs: [[9, 2, 20, 24], [32, 2, 20, 24]] }); L('Z.pylon', { d: 4, sy: [0, 24] }); L('N.signpost', { d: 3, side: 1 }); L('S.sign', { d: 3, side: 1 }); L('N.wsign', { d: 3, side: 1 }); L('S.cam', { d: 3, side: 1 }); L('S.mail', { d: 4, side: 1 }); L('Z.mailbox2', { d: 4, side: 1 }); L('Z.lifebuoy', { d: 3, side: 1 });
+  L('N.roadblock', { d: 0 }); L('Z.crossing', { d: 3 }); L('Z.signal', { d: 3 }); L('S.lamp', { d: 0, side: 1 }); L('Z.lampc', { d: 0, side: 0 });
+  // frames and racks
+  L('Z.swing', { d: 5, side: 0, legs: [[5, 2, 5, 19], [32, 2, 5, 19]] }); L('Z.netrack', { d: 5, side: 1 }); L('Z.fishrack', { d: 4, side: 0 }); L('Z.surf', { d: 4, side: 1 }); L('Z.gantry', { d: 7, side: 1, legs: [[9, 4, 8, 44], [55, 4, 8, 44]] }); L('Z.derrick', { d: 5, side: 1 }); L('Z.jib', { d: 4 }); L('S.fence', { d: 2, side: 0 }); if (get('Z.railfence')) L('Z.railfence', { d: 2, side: 0 });
+  // things on wheels
+  ['Z.car1', 'Z.car2', 'Z.car3', 'Z.car4'].forEach(n => L(n, { d: 7, side: 2 })); L('Z.truck', { d: 7, x1: 16, y1: 9 }); L('Z.tractor', { d: 5 }); L('N.cart', { d: 0 }); L('Z.barrow', { d: 0 }); L('Z.minecart', { d: 0 }); L('Z.train', { d: 6, x0: 54, k: .28 });
+
+  // ---- drawn again by hand
+  const sp = (w, h, fn, sh) => { const c = cv(w, h), g = c.getContext('2d'), r = (x, y, a, b, k) => { g.fillStyle = k; g.fillRect(x, y, a, b); }; fn(r, g); const id = g.getImageData(0, 0, w, h), d = id.data, s = d.slice();
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4; if (s[i + 3]) continue; if ([[x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]].some(p => p[0] >= 0 && p[1] >= 0 && p[0] < w && p[1] < h && s[(p[1] * w + p[0]) * 4 + 3] > 200)) { d[i] = INK[0]; d[i + 1] = INK[1]; d[i + 2] = INK[2]; d[i + 3] = 255; } }
+    g.putImageData(id, 0, 0); g.globalCompositeOperation = 'destination-over'; g.fillStyle = SHADE; for (const q of sh || []) g.fillRect(...q); g.globalCompositeOperation = 'source-over'; return c; };
+  // a ridge tent: a lit and a shaded slope running back from the front, an open flap, ropes and pegs
+  const tent = (l, m, n, k) => sp(56, 46, (r, g) => { const f = x => Math.round(16 + Math.abs(x - 27.5) * 22 / 20), D = 12;
+    for (let x = 8; x < 48; x++) { const y = f(x), left = x < 28; r(x, y - D, 1, D, left ? l : n); r(x, y - D, 1, 1, left ? '#fff4dc' : m); if ((x - 8) % 9 === 4) r(x, y - D + 1, 1, D - 1, left ? m : k); r(x, y - 1, 1, 1, left ? m : k); r(x, y, 1, 39 - y, left ? m : n); r(x, y, 1, 2, left ? l : m); }
+    r(27, 5, 2, 12, '#fff4dc'); for (let y = 22; y < 39; y++) { const w = Math.round((y - 20) * .42); r(28 - w, y, w * 2, 1, '#2c2438'); r(28 - w - 2, y, 2, 1, l); r(28 + w, y, 2, 1, k); if (y > 33) r(28 - w + 1, y, w * 2 - 2, 1, '#4a3c50'); } r(8, 38, 40, 1, k);
+    [[6, 39], [5, 40], [49, 39], [50, 40], [27, 41]].forEach(q => r(q[0], q[1], 1, 1, '#e8dcc0')); r(3, 41, 2, 2, '#8a6a4a'); r(51, 41, 2, 2, '#8a6a4a'); }, [[8, 38, 46, 5], [44, 30, 9, 9]]);
+  ZA.tentG = tent('#a0d49a', '#7ab47a', '#548a5a', '#3f6e48'); ZA.tentO = tent('#ffc47c', '#eea04e', '#c47630', '#9c5a22'); ZA.tentB = tent('#a4c8f0', '#6fa0d6', '#4a78b0', '#365c8c');
+  // benches: a back, a deep seat, arm rests, four legs
+  const bench = (a, b, c, iron) => sp(34, 26, r => { r(5, 2, 24, 2, a); r(5, 4, 24, 2, b); r(5, 6, 24, 1, c); r(5, 7, 24, 2, b); r(5, 9, 24, 1, c); r(8, 10, 2, 1, iron); r(24, 10, 2, 1, iron);
+    r(4, 11, 26, 2, a); r(4, 13, 26, 1, c); r(4, 14, 26, 2, a); r(4, 16, 26, 1, b); r(4, 17, 26, 2, c); r(2, 8, 2, 2, '#aab0c4'); r(2, 10, 2, 8, iron); r(30, 8, 2, 2, '#aab0c4'); r(30, 10, 2, 8, iron); r(5, 19, 2, 4, iron); r(27, 19, 2, 4, iron); r(9, 19, 1, 2, '#3a3448'); r(24, 19, 1, 2, '#3a3448'); }, [[4, 20, 29, 4], [8, 18, 26, 3]]);
+  S.bench = bench('#ecc48c', '#c9945c', '#94683c', '#6a6a80'); ZA.benchpark = bench('#c89060', '#a06c40', '#6e4628', '#4e5470');
+  NA.picnic = sp(42, 34, r => { r(7, 3, 28, 3, '#e0b47c'); r(7, 6, 28, 1, '#94683c'); r(3, 9, 36, 9, '#ecc48c'); for (const y of [11, 14, 16]) r(3, y, 36, 1, '#c9945c'); r(3, 18, 36, 2, '#94683c'); r(9, 20, 3, 7, '#7a5232'); r(30, 20, 3, 7, '#7a5232'); r(5, 23, 32, 3, '#e0b47c'); r(5, 26, 32, 2, '#94683c'); r(8, 28, 2, 3, '#7a5232'); r(32, 28, 2, 3, '#7a5232');
+    r(16, 7, 9, 3, '#f08a7a'); r(16, 10, 9, 4, '#d84a4a'); r(16, 11, 9, 1, '#fff0e0'); r(28, 10, 4, 2, '#fbfaf4'); r(9, 11, 3, 2, '#9ad8f4'); }, [[7, 28, 33, 4]]);
+  const box = (w, st, front, base, soil, cols, ph) => sp(w, 24, r => { r(2, 8, w - 4, 8, st); r(2, 8, w - 4, 1, '#fffaf0'); r(5, 10, w - 10, 5, soil); r(5, 10, w - 10, 1, '#4c3424'); r(2, 16, w - 4, ph, front); r(2, 16, w - 4, 1, st); r(2, 15 + ph, w - 4, 1, base); r(w - 4, 16, 2, ph, base);
+    for (let i = 0; i < (w - 12) / 2.6; i++) { const x = 6 + Math.round(i * 2.6), y = [3, 7, 5, 8, 4, 6][i % 6], k = cols[i % cols.length]; r(x, y + 2, 1, 13 - y, '#3f8a52'); r(x + 1, y + 4, 1, 1, '#74b85c'); r(x - 1, y, 3, 2, k); r(x, y - 1, 1, 1, k); r(x, y, 1, 1, '#fff6d8'); } }, [[5, 14 + ph, w - 4, 4]]);
+  const mixC = ['#f0625a', '#ffd84a', '#ffffff', '#f29ad0', '#7aa8ff']; ZA.planter = box(34, '#e4ddcd', '#c8c0b0', '#9c9482', '#7a5230', mixC, 5); NA.flowerbed = box(36, '#dcae74', '#b07e48', '#7e5630', '#6c4630', mixC, 3);
+  { const o = ZA.garden, c = cv(54, 34), g = c.getContext('2d'); g.fillStyle = SHADE; g.fillRect(4, 27, 50, 5); g.fillStyle = '#26203a'; g.fillRect(0, 1, 52, 30); g.drawImage(o, 1, 4, 48, 20, 2, 5, 48, 20); const r = (x, y, a, b, k) => { g.fillStyle = k; g.fillRect(x, y, a, b); }; r(1, 2, 50, 2, '#ecc48c'); r(1, 4, 2, 21, '#dcae74'); r(49, 4, 2, 21, '#b07e48'); r(3, 4, 46, 1, '#4c3424'); r(1, 25, 50, 1, '#ecc48c'); r(1, 26, 50, 4, '#b07e48'); r(1, 28, 50, 1, '#94683c'); r(1, 26, 2, 4, '#dcae74'); r(49, 26, 2, 4, '#7e5630'); ZA.garden = c; }
+  ZA.solarfield = sp(70, 48, r => { for (let j = 0; j < 2; j++) for (let i = 0; i < 3; i++) { const x = 3 + i * 22, y = 3 + j * 22; r(x, y, 19, 12, '#2a4a8a'); r(x, y, 19, 2, '#6e9ae0'); r(x, y + 2, 19, 2, '#4a78c8'); r(x, y + 4, 19, 3, '#345aa4'); for (const k of [4, 9, 14]) r(x + k, y, 1, 12, '#8ab0ea'); r(x, y + 6, 19, 1, '#8ab0ea'); r(x + 1, y + 1, 3, 1, '#eaf4ff'); r(x, y + 12, 19, 2, '#d4dae8'); r(x, y + 14, 19, 1, '#8a92a8'); r(x + 3, y + 15, 2, 4, '#6a6e84'); r(x + 14, y + 15, 2, 4, '#6a6e84'); } }, [[5, 18, 64, 5], [5, 40, 64, 5]]);
+  // maps that are already built keep standing (the player may be in one, with people in it): only their pictures change
+  for (const n in names) { const o = names[n], v = get(n); if (o && v && o !== v) (Array.isArray(o) ? o : [o]).forEach((im, i) => was.set(im, [Array.isArray(v) ? v[i] : v, Array.isArray(v) ? v : null])); }
+  const swap = sc => { for (const o of sc.objs || []) { const w = was.get(o.img); if (!w) continue; o.x -= Math.round((w[0].width - o.img.width) / 2); o.y -= w[0].height - o.img.height; o.img = w[0]; if (o.fa && w[1]) o.fa = w[1]; }
+    for (const b of sc.bridges || []) { const w = b.img && was.get(b.img); if (!w) continue; b.x -= Math.round((w[0].width - b.img.width) / 2); b.y -= w[0].height - b.img.height; b.img = w[0]; } return sc; };
+  for (const id in MAPS) swap(MAPS[id]);
+  // a map is laid out with the old sizes, so no tree, bush or person moves because a bench got a back; then the pictures change
+  const now = {}, before = {}; for (const n in names) if (get(n) !== names[n]) { now[n] = get(n); before[n] = names[n]; }
+  const bm = buildMap; buildMap = function () { for (const n in before) set(n, before[n]); try { return swap(bm.apply(this, arguments)); } finally { for (const n in now) set(n, now[n]); } };
+});
+
+/* ---- pc_rig3d.js ---- */
+/* Polish pack: the Rig Workshop in 3D. GENERATED by expansions/rig3d/build.py from tier2 kit.js + kit2.js, rig3d/part.js and the classic bench's own texts. Do not edit here. */
+(window.NS_PACKS = window.NS_PACKS || []).push(function polishRig3d() { const PO = window.NS_POLISH; if (PO) PO.still = () => !st.motion; });
+(function () {
+  'use strict';
+  var P = 'rig3d-', NAME = 'rigworkshop';
+/* ====== KIT (kit.js): shared shell for every Tier 2 mini-game. Do not edit per game; extend in kit2.js or in your part. ======
+   gen.py wraps  [header: var P='xx-', NAME='id']  +  kit.js + kit2.js + your part  in one IIFE per game.
+   - Every class name written as "$name" (in h(), btn(), CSS strings) becomes P+"name", so games never clash.
+   - start(opts): `if (staleCheck()) return;` first, then `var sh = Shell(opts, cfg)`.
+   - Shell cfg: {title, lives:n (hearts in the top bar), hint:fn()->text (Bit button), closable, onExit, nested, startText}
+   - sh.R (later/every/cancel/on/loop: every timer and listener goes through it, so teardown is total)
+   - sh.say(text) Bit bubble, sh.shake(el), sh.flash(el,bad), sh.intro(title,lines,onStart), sh.finish(win,info), sh.destroy()
+   - sh.pill(cls) stat chip, sh.hearts.set(n), sh.key({Enter:fn,...}) keyboard map, sh.debug(obj) -> window.__<NAME>Debug
+   - end card: sh.finish(win,{stars,correct,wrong,best,line,why,extra:[lines]}) -> onEnd({win,correct,wrong,stars,bestStreak}) once.
+   - Keep opts working with ONLY {network, malware, level, onEnd}. */
+var FONT = "'VT323','Pixelify Sans',ui-monospace,Menlo,Consolas,monospace";
+var isOpen = false, openOv = null, curShell = null;
+function cx(s) { return String(s).replace(/\$/g, P); }
+function h(tag, cls, text, parent) {
+  var e = document.createElement(tag);
+  if (cls) e.className = cx(cls);
+  if (text != null) e.textContent = text;
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+function rnd(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+function shuffle(a) {
+  a = a.slice();
+  for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+  return a;
+}
+function reduced() {
+  try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; }
+}
+/* safe audio: never throws, works without NSAudio */
+function sfx(name) { try { if (window.NSAudio && NSAudio.sfx) NSAudio.sfx(name); } catch (e) { /* ignore */ } }
+function jingle(name) { try { if (window.NSAudio && NSAudio.jingle) NSAudio.jingle(name); } catch (e) { /* ignore */ } }
+function btn(text, cls, parent, fn) {
+  var b = h('button', '$btn ' + (cls || ''), text, parent);
+  b.type = 'button';
+  if (fn) b.addEventListener('click', function (e) { sfx('tap'); fn(e); });
+  return b;
+}
+function bitFace(parent) { return h('span', '$bface', null, parent); }
+/* creature sprite: NSMal animated canvas, else the sprite canvas from opts.malware, else a blank frame. Returns an element. */
+function spriteEl(mal, cls, px) {
+  mal = mal || {};
+  try {
+    if (window.NSMal && NSMal.has(mal.kind)) {
+      var cv = NSMal.make(mal.kind, px || 64, cls);
+      if (cv) return cv;
+    }
+    if (mal.sprite && mal.sprite.width) {
+      var c2 = document.createElement('canvas');
+      c2.width = mal.sprite.width; c2.height = mal.sprite.height; c2.className = cx(cls || '');
+      c2.getContext('2d').drawImage(mal.sprite, 0, 0);
+      return c2;
+    }
+  } catch (e) { /* fall through */ }
+  var b = document.createElement('div');
+  b.className = cx((cls || '') + ' $blank');
+  return b;
+}
+
+var KIT_CSS = [
+  '.$ov{position:fixed;left:0;top:0;right:0;bottom:0;z-index:1000;background:#0c1030;color:#eef0fa;font-family:' + FONT + ';font-size:16px;line-height:1.2;display:flex;flex-direction:column;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none;-webkit-tap-highlight-color:transparent;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);box-sizing:border-box}',
+  '.$ov *{box-sizing:border-box;font-family:inherit}',
+  '.$sc,.$sc *{touch-action:pan-y}',
+  '.$sc{overflow-y:auto;overflow-x:hidden}',
+  '.$top{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:3px 10px;background:#20243a;border-bottom:2px solid #343a5c;min-height:42px}',
+  '.$ttl{flex:0 1 auto;min-width:0;display:flex;flex-direction:column;line-height:1}',
+  '.$tname{font-size:19px;color:#22d3ee;white-space:nowrap}',
+  '.$tnet{font-size:13px;line-height:1.1;margin-top:2px;color:#a9b0d0;white-space:normal;max-width:min(46vw,280px)}',
+  '.$stat{flex:1 1 auto;min-width:0;display:flex;align-items:center;justify-content:flex-end;gap:10px;font-size:16px;overflow:hidden}',
+  '.$pill{font-size:16px;color:#a9b0d0;white-space:nowrap}.$pill b{color:#eef0fa;font-weight:normal}',
+  '.$pill.$bad,.$pill.$bad b{color:#ff4a5a}',
+  '.$hearts{display:flex;gap:4px;align-items:center}',
+  '.$hrt{width:16px;height:15px;background:#ff4a5a;clip-path:polygon(50% 100%,0 40%,0 15%,20% 0,50% 22%,80% 0,100% 15%,100% 40%)}',
+  '.$hrt.$lost{background:#343a5c}',
+  '.$hrt.$pulse{animation:$popk .45s}',
+  '.$main{flex:1 1 auto;min-height:0;position:relative;display:flex}',
+  '.$btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:5px 12px;border-radius:6px;border:2px solid #343a5c;background:#343a5c;color:#eef0fa;font-family:inherit;font-size:17px;line-height:1.1;text-align:center;cursor:pointer;margin:0;touch-action:manipulation}',
+  '.$btn:active{filter:brightness(1.3)}',
+  '.$btn:focus-visible{outline:2px solid #22d3ee;outline-offset:1px}',
+  '.$btn[disabled]{opacity:.45;cursor:default}',
+  '.$go{background:#ffd60a;border-color:#ffd60a;color:#23263a}',
+  '.$cy{background:#0e4f5c;border-color:#22d3ee}',
+  '.$dng{background:#5a1f2c;border-color:#ff4a5a}',
+  '.$grn{background:#174a30;border-color:#3fbf7a}',
+  '.$mini{min-height:32px;padding:2px 8px;font-size:15px}',
+  '.$bitb{flex:0 0 auto;min-height:36px;padding:2px 10px 2px 6px;gap:6px;border-color:#22d3ee;background:#0e2f46}',
+  '.$bface{position:relative;display:inline-block;width:20px;height:20px;background:#22d3ee;border-radius:3px}',
+  '.$bface:before,.$bface:after{content:"";position:absolute;top:6px;width:4px;height:6px;background:#0c1030}',
+  '.$bface:before{left:4px}.$bface:after{right:4px}',
+  '.$bub{position:absolute;right:8px;top:48px;z-index:9;max-width:min(380px,72%);background:#fbfbf4;border:2px solid #35508f;border-radius:6px;padding:6px 10px;color:#23263a;font-size:16px;display:none;touch-action:manipulation}',
+  '.$bub.$on{display:block;animation:$popk .35s}',
+  '.$bub b{color:#0e7490;font-weight:normal}',
+  '.$card{background:#fbfbf4;border:2px solid #35508f;border-radius:6px;color:#23263a;padding:8px 10px}',
+  '.$pan{background:#20243a;border:2px solid #343a5c;border-radius:6px}',
+  '.$bar{height:12px;border-radius:6px;background:#0c1030;border:2px solid #343a5c;overflow:hidden;position:relative}',
+  '.$bar>i{display:block;height:100%;background:#3fbf7a;transition:width .25s}',
+  '.$cover{position:absolute;left:0;top:0;right:0;bottom:0;z-index:7;background:#0c1030;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:10px;text-align:center;overflow-y:auto;touch-action:pan-y}',
+  '.$cover *{touch-action:pan-y}',
+  '.$icard{background:#fbfbf4;border:2px solid #35508f;color:#23263a;border-radius:6px;padding:10px 16px;max-width:540px;width:100%;display:flex;flex-direction:column;gap:6px;text-align:left}',
+  '.$icard .$ih{font-size:23px;color:#35508f}',
+  '.$icard p{margin:0;font-size:17px}',
+  '.$row{display:flex;align-items:center;gap:10px;justify-content:center}',
+  '.$sprs{width:48px;height:48px;image-rendering:pixelated;flex:0 0 auto;border:2px solid #343a5c;border-radius:6px;background:#0c1030}',
+  '.$blank{display:block}',
+  '.$endt{font-size:clamp(26px,7vw,46px);line-height:1}',
+  '.$endt.$win{color:#3fbf7a}.$endt.$lose{color:#ff4a5a}',
+  '.$q{font-size:18px}',
+  '.$why{max-width:560px;font-size:16px;color:#a9b0d0}',
+  '.$xtra{max-width:560px;font-size:16px;color:#c792ff}',
+  '.$stars{display:flex;gap:10px}',
+  '.$star{width:40px;height:40px;background:#343a5c;clip-path:polygon(50% 0,62% 36%,100% 38%,70% 60%,80% 100%,50% 76%,20% 100%,30% 60%,0 38%,38% 36%)}',
+  '.$star.$got{background:#ffd60a;animation:$starq .5s both}',
+  '.$shk{animation:$shk .4s}',
+  '@keyframes $shk{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}',
+  '@keyframes $popk{0%{transform:scale(.9);opacity:.3}60%{transform:scale(1.05)}100%{transform:scale(1);opacity:1}}',
+  '@keyframes $starq{0%{transform:scale(0) rotate(-40deg);opacity:0}70%{transform:scale(1.3) rotate(8deg);opacity:1}100%{transform:scale(1) rotate(0);opacity:1}}',
+  '@keyframes $blink{0%,100%{opacity:1}50%{opacity:.3}}',
+  '@keyframes $flash{0%{box-shadow:0 0 0 0 rgba(63,191,122,0)}35%{box-shadow:0 0 14px 4px rgba(63,191,122,.9)}100%{box-shadow:0 0 0 0 rgba(63,191,122,0)}}',
+  '@keyframes $flashr{0%{box-shadow:0 0 0 0 rgba(255,74,90,0)}35%{box-shadow:0 0 14px 4px rgba(255,74,90,.9)}100%{box-shadow:0 0 0 0 rgba(255,74,90,0)}}',
+  '@media (prefers-reduced-motion:reduce){.$ov *{animation:none!important;transition:none!important}}',
+  '@media (max-height:400px){.$top{min-height:38px;padding:2px 8px}.$cover{gap:6px;padding:6px}.$icard{padding:8px 12px;gap:4px}.$icard p{font-size:16px}.$icard .$ih{font-size:20px}.$endt{font-size:30px}.$star{width:34px;height:34px}.$q{font-size:17px}.$why,.$xtra{font-size:15px}}',
+  '@media (max-height:260px){.$top{min-height:34px}.$tnet{display:none}}'
+].join('\n');
+
+var partCss = '';
+function injectCss(extra) {
+  var id = P + 'style';
+  var old = document.getElementById(id);
+  if (old) return;
+  var s = document.createElement('style');
+  s.id = id;
+  s.textContent = cx(KIT_CSS + '\n' + (extra || '') + '\n' + (partCss || ''));
+  document.head.appendChild(s);
+}
+
+/* Resource registry: every timer, frame loop and listener goes through here so teardown is total. */
+function Reg() {
+  var dead = false, T = [], I = [], L = [], loops = [], raf = 0, last = 0;
+  function tick(ts) {
+    if (dead) return;
+    raf = requestAnimationFrame(tick);
+    var dt = last ? Math.min(0.1, (ts - last) / 1000) : 0.016;
+    last = ts;
+    for (var i = 0; i < loops.length; i++) loops[i](dt, ts);
+  }
+  return {
+    later: function (fn, ms) { var id = setTimeout(function () { if (!dead) fn(); }, ms); T.push(id); return id; },
+    every: function (fn, ms) { var id = setInterval(function () { if (!dead) fn(); }, ms); I.push(id); return id; },
+    cancel: function (id) { clearTimeout(id); clearInterval(id); },
+    on: function (t, ev, fn, o) { t.addEventListener(ev, fn, o); L.push([t, ev, fn, o]); },
+    loop: function (fn) { loops.push(fn); if (!raf) raf = requestAnimationFrame(tick); },
+    clear: function () {
+      dead = true;
+      T.forEach(clearTimeout); I.forEach(clearInterval);
+      if (raf) cancelAnimationFrame(raf);
+      L.forEach(function (x) { x[0].removeEventListener(x[1], x[2], x[3]); });
+      T = []; I = []; L = []; loops = [];
+    },
+    get dead() { return dead; }
+  };
+}
+
+/* Call first in start(): true = a live game is already open (do nothing). A previous overlay that was removed from the
+   page without a normal close is cleaned up here so the game can start again. */
+function staleCheck() {
+  if (curShell && !curShell.destroyed) {
+    if (curShell.ov && curShell.ov.parentNode) return true;
+    curShell.destroy(true);
+  }
+  if (isOpen && openOv && openOv.parentNode) return true;
+  isOpen = false; openOv = null; curShell = null;
+  return false;
+}
+
+/* The common frame: overlay, top bar with Bit hint button, intro card, end screen, teardown. */
+function Shell(opts, cfg) {
+  var R = Reg();
+  var mal = opts.malware || {};
+  var S = { R: R, done: false, started: false, destroyed: false, hints: 0, onDestroy: [], bubT: 0, opts: opts, cfg: cfg, mal: mal };
+  curShell = S;
+  isOpen = true;
+  var ov = S.ov = openOv = h('div', '$ov');
+  ov.setAttribute('data-game', NAME);
+  if (cfg.nested || opts.nested) ov.style.zIndex = '1001';
+  var top = S.top = h('div', '$top', null, ov);
+  var tt = h('div', '$ttl', null, top);
+  h('span', '$tname', cfg.title, tt);
+  h('span', '$tnet', opts.network || '', tt).title = opts.network || '';
+  S.stat = h('div', '$stat', null, top);
+  if (cfg.lives) {
+    var hw = h('div', '$hearts', null, S.stat);
+    hw.setAttribute('data-lives', String(cfg.lives));
+    var hs = [];
+    for (var hi = 0; hi < cfg.lives; hi++) hs.push(h('i', '$hrt', null, hw));
+    S.hearts = {
+      n: cfg.lives, max: cfg.lives,
+      set: function (n) {
+        var was = this.n;
+        this.n = clamp(n, 0, this.max);
+        hw.setAttribute('data-lives', String(this.n));
+        hs.forEach(function (e, i) {
+          e.className = cx('$hrt' + (i >= S.hearts.n ? ' $lost' : ''));
+          if (i === S.hearts.n && S.hearts.n < was && !reduced()) { e.classList.add(P + 'pulse'); }
+        });
+      }
+    };
+  }
+  S.pill = function (cls) { var e = h('span', '$pill ' + (cls || ''), null, S.stat); return e; };
+  var bit = S.bitBtn = h('button', '$btn $bitb', null, top);
+  bit.type = 'button';
+  bit.setAttribute('data-act', 'hint');
+  bitFace(bit);
+  h('span', null, 'Hint', bit);
+  if (cfg.closable || opts.embedded) {
+    /* Exit: the game's own handler, or by default end the game as not solved (onEnd once, overlay removed) */
+    S.exitBtn = btn('Exit', '', top, function () {
+      if (cfg.onExit) return cfg.onExit();
+      if (S.done || S.destroyed) return;
+      S.done = true;
+      S.destroy();
+      if (typeof opts.onEnd === 'function') opts.onEnd({ win: false, exited: true, stars: 0 });
+    });
+    S.exitBtn.style.minHeight = '36px';
+    S.exitBtn.setAttribute('data-act', 'exit');
+  }
+  S.main = h('div', '$main', null, ov);
+  var bub = S.bub = h('div', '$bub', null, ov);
+  S.say = function (text, ms) {
+    bub.textContent = '';
+    h('b', null, 'Bit: ', bub);
+    bub.appendChild(document.createTextNode(text));
+    bub.classList.add(P + 'on');
+    R.cancel(S.bubT);
+    S.bubT = R.later(function () { bub.classList.remove(P + 'on'); }, ms || 7000);
+  };
+  bub.addEventListener('click', function () { bub.classList.remove(P + 'on'); });
+  bit.addEventListener('click', function () {
+    if (!S.started || S.done) return;
+    sfx('tap');
+    S.hints++;
+    S.say(cfg.hint ? cfg.hint() : 'Look closely at the clues.', 8000);
+    if (S.onHint) S.onHint();
+  });
+  S.shake = function (el) {
+    if (!el || reduced()) return;
+    el.classList.remove(P + 'shk'); void el.offsetWidth; el.classList.add(P + 'shk');
+    R.later(function () { el.classList.remove(P + 'shk'); }, 450);
+  };
+  S.flash = function (el, bad) {
+    if (!el || reduced()) return;
+    var c = P + (bad ? 'flashr' : 'flash');
+    el.style.animation = 'none'; void el.offsetWidth; el.style.animation = c + ' .6s';
+  };
+
+  /* keep the overlay inside the visual viewport (on-screen keyboard) */
+  var vv = window.visualViewport;
+  function fit() {
+    if (!vv) return;
+    if (vv.scale && vv.scale > 1.02) return;
+    ov.style.height = vv.height + 'px';
+    ov.style.bottom = 'auto';
+    ov.style.top = vv.offsetTop + 'px';
+  }
+  if (vv) { R.on(vv, 'resize', fit); R.on(vv, 'scroll', fit); fit(); }
+
+  /* keyboard map: {Enter: fn, ArrowLeft: fn, '1': fn, ...}; fn(e) returns nothing. Ignored while typing in a field,
+     before start and after the end (Enter / Space on the end card are handled by finish()). */
+  S.keyMaps = [];
+  S.key = function (map) { S.keyMaps.push(map); };
+  R.on(window, 'keydown', function (e) {
+    if (S.destroyed) return;
+    var tg = e.target && e.target.tagName;
+    var typing = tg === 'INPUT' || tg === 'TEXTAREA' || tg === 'SELECT';
+    if (S.done) {
+      if ((e.key === 'Enter' || e.key === ' ') && S.backBtn && !typing && document.activeElement === document.body) { e.preventDefault(); S.backBtn.click(); }
+      return;
+    }
+    if (!S.started) {
+      if ((e.key === 'Enter' || e.key === ' ') && S.startBtn && !typing) { e.preventDefault(); S.startBtn.click(); }
+      return;
+    }
+    if (typing && e.key !== 'Escape') return;
+    for (var i = S.keyMaps.length - 1; i >= 0; i--) {
+      var f = S.keyMaps[i][e.key];
+      if (f) { e.preventDefault(); f(e); return; }
+    }
+    if (e.key === 'h' || e.key === 'H') { if (!typing) bit.click(); }
+  });
+
+  /* debug hook: window.__<NAME>Debug = obj (tests drive games through it); removed on destroy */
+  S.debug = function (obj) {
+    window['__' + NAME + 'Debug'] = obj;
+    S.onDestroy.push(function () { if (window['__' + NAME + 'Debug'] === obj) window['__' + NAME + 'Debug'] = null; });
+  };
+
+  /* intro card */
+  S.intro = function (title, lines, onStart) {
+    var cover = S.cover = h('div', '$cover', null, S.main);
+    cover.setAttribute('data-act', 'intro');
+    var c = h('div', '$icard', null, cover);
+    h('div', '$ih', title, c);
+    lines.forEach(function (l) { h('p', null, l, c); });
+    var b = btn(cfg.startText || 'Start', '$go', cover, function () {
+      if (S.started || S.done) return;
+      S.started = true;
+      if (cover.parentNode) cover.parentNode.removeChild(cover);
+      if (onStart) onStart();
+    });
+    b.style.minWidth = '180px';
+    b.setAttribute('data-act', 'start');
+    S.startBtn = b;
+    return cover;
+  };
+
+  /* silent = true: no onEnd (used when a stale overlay is replaced) */
+  S.destroy = function (silent) {
+    if (S.destroyed) return;
+    S.destroyed = true;
+    R.clear();
+    if (ov.parentNode) ov.parentNode.removeChild(ov);
+    S.onDestroy.forEach(function (f) { try { f(); } catch (e) { /* ignore */ } });
+    if (curShell === S) { curShell = null; isOpen = false; openOv = null; }
+  };
+
+  /* end screen. info: {stars, line, why, extra:[lines], correct, wrong, best, embedWin, embedLose} */
+  S.finish = function (win, info) {
+    if (S.done) return S.result;
+    S.done = true;
+    info = info || {};
+    var stars = win ? clamp(info.stars | 0, 1, 3) : 0;
+    var result = { win: !!win, correct: info.correct | 0, wrong: info.wrong | 0, stars: stars, bestStreak: info.best | 0 };
+    S.result = result;
+    var end = h('div', '$cover', null, ov);
+    end.style.zIndex = '12';
+    end.setAttribute('data-act', 'end');
+    end.setAttribute('data-win', win ? '1' : '0');
+    var closed = false;
+    function back() {
+      if (closed) return;
+      closed = true;
+      S.destroy();
+      if (typeof opts.onEnd === 'function') opts.onEnd(result);
+    }
+    if (opts.embedded) {
+      h('div', '$endt ' + (win ? '$win' : '$lose'), win ? (info.embedWin || 'SOLVED') : (info.embedLose || 'NOT SOLVED'), end);
+      if (info.line) h('div', '$q', info.line, end);
+      if (info.why) h('div', '$why', info.why, end);
+      (info.extra || []).forEach(function (t) { h('div', '$xtra', t, end); });
+      S.backBtn = btn(opts.backLabel || 'Back', '$go', end, back);
+      S.backBtn.style.minWidth = '180px';
+      S.backBtn.setAttribute('data-act', 'back');
+      return result;
+    }
+    sfx(win ? 'malware_dissolve' : 'wrong');
+    R.later(function () { jingle(win ? 'victory' : 'defeat'); }, win ? 450 : 0);
+    h('div', '$endt ' + (win ? '$win' : '$lose'), win ? (/^rig(workshop|build)$/.test(NAME) ? 'RIG BUILT' : 'WELL DONE') : 'NOT FINISHED YET', end);
+    var row = h('div', '$row', null, end);
+    if (/^rig/.test(NAME)) row.style.display = 'none';
+    var sp = spriteEl(mal, '$sprs', 64);
+    row.appendChild(sp);
+    if (sp.mal && win) sp.mal.die();
+    h('div', '$q', mal.name || 'Malware', row);
+    if (info.line) h('div', '$q', info.line, end);
+    if (info.why) h('div', '$why', info.why, end);
+    (info.extra || []).forEach(function (t) { h('div', '$xtra', t, end); });
+    var sr = h('div', '$stars', null, end);
+    sr.setAttribute('data-stars', String(stars));
+    for (var n = 0; n < 3; n++) {
+      var st = h('div', '$star' + (n < stars ? ' $got' : ''), null, sr);
+      if (n < stars) st.style.animationDelay = (0.3 + n * 0.4) + 's';
+    }
+    h('div', '$q', 'Data shards earned: ' + stars, end);
+    S.backBtn = btn('Back to town', '$go', end, back);
+    S.backBtn.style.minWidth = '180px';
+    S.backBtn.setAttribute('data-act', 'back');
+    return result;
+  };
+
+  document.body.appendChild(ov);
+  return S;
+}
+/* ---------- end of kit.js ---------- */
+
+/* ====== KIT 2 (kit2.js): shared components built on kit.js ====== 
+   Creature(parent, mal, {taunts, compact})  creature panel: sprite, name, mood face, speech bubble
+   InfoBar(parent)                            bottom bar: ib.set(headline, '$good'|'$bad'|'$soft', body, {label, fn, act})
+   Tabs(parent, [{id,label}], onChange)       tab row, buttons carry data-act="tab-<id>"
+   Modal(sh, title, options, onPick, extra)   centred option list over sh.main with number keys and Esc
+   Rng(seed)                                   small seeded random for repeatable generated content
+   starsFrom(mistakes, hints, win)             default star rule: 0 mistakes and <=1 hint = 3, <=2 = 2, else 1
+   fmtTime(sec)                                m:ss */
+var KIT2_CSS = [
+  '.$cr{min-height:0;min-width:0;background:#20243a;border:2px solid #343a5c;border-radius:6px;padding:6px;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;overflow:hidden}',
+  '.$crh{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:3px}',
+  '.$crs{width:64px;height:64px;image-rendering:pixelated;flex:0 0 auto;border:2px solid #343a5c;border-radius:6px;background:#0c1030}',
+  '.$crn{font-size:17px;max-width:100%;overflow-wrap:anywhere}',
+  '.$mood{display:flex;align-items:center;gap:6px;font-size:15px;color:#a9b0d0}',
+  '.$face{position:relative;width:26px;height:18px;flex:0 0 auto;background:#0c1030;border:2px solid #343a5c;border-radius:4px}',
+  '.$face i{position:absolute;top:3px;width:4px;height:4px;background:#eef0fa}',
+  '.$face i:nth-child(1){left:3px}.$face i:nth-child(2){right:3px}',
+  '.$face b{position:absolute;left:5px;right:5px;bottom:2px;height:2px;background:#eef0fa}',
+  '.$m-smug{border-color:#8a3fd0}.$m-smug .$face{border-color:#8a3fd0}',
+  '.$m-smug .$face i{height:2px;top:5px;background:#c792ff}',
+  '.$m-smug .$face b{height:5px;bottom:1px;background:none;border-bottom:2px solid #c792ff;border-radius:0 0 8px 8px}',
+  '.$m-mad{border-color:#ff4a5a}.$m-mad .$face{border-color:#ff4a5a}',
+  '.$m-mad .$face i{background:#ff4a5a;height:3px;width:5px}',
+  '.$m-mad .$face i:nth-child(1){transform:rotate(28deg)}.$m-mad .$face i:nth-child(2){transform:rotate(-28deg)}',
+  '.$m-mad .$face b{height:5px;bottom:1px;background:none;border-top:2px solid #ff4a5a;border-radius:8px 8px 0 0}',
+  '.$m-smug .$crs{animation:$smugk 1.1s ease-in-out infinite}',
+  '.$m-mad .$crs{animation:$madk .45s 2}',
+  '.$crb{flex:1 1 auto;min-height:0;width:100%;overflow:auto;background:#0c1030;border:2px solid #343a5c;border-radius:6px;padding:4px 6px;font-size:16px;color:#c792ff;text-align:left;overflow-wrap:anywhere}',
+  '.$crb.$bpop{animation:$popk .35s}',
+  '.$info{flex:0 0 auto;display:flex;align-items:center;gap:8px;min-height:50px;background:#20243a;border:2px solid #343a5c;border-radius:6px;padding:5px 8px}',
+  '.$itx{flex:1 1 auto;min-width:0;font-size:16px;overflow-wrap:anywhere}',
+  '.$hd{display:block;font-size:18px}',
+  '.$good{color:#3fbf7a}.$bad{color:#ff4a5a}.$soft{color:#a9b0d0}.$warn{color:#ffb040}',
+  '.$info .$go{flex:0 0 auto;min-width:84px}',
+  '.$tabs{flex:0 0 auto;display:flex;gap:6px}',
+  '.$tab{min-height:34px;padding:2px 14px;font-size:17px;border-radius:6px 6px 0 0}',
+  '.$tab.$sel{background:#ffd60a;border-color:#ffd60a;color:#23263a}',
+  '.$modal{position:absolute;left:0;top:0;right:0;bottom:0;z-index:8;background:rgba(12,16,48,.86);display:flex;align-items:center;justify-content:center;padding:8px;touch-action:pan-y}',
+  '.$mcard{width:min(520px,100%);max-height:100%;overflow-y:auto;background:#fbfbf4;border:2px solid #35508f;border-radius:6px;color:#23263a;padding:10px 12px;display:flex;flex-direction:column;gap:6px}',
+  '.$mcard .$mh{font-size:21px;color:#35508f}',
+  '.$mcard .$ms{font-size:16px;color:#4a5072}',
+  '.$mopt{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:4px 10px;text-align:left;justify-content:flex-start;background:#e4ecff;border-color:#35508f;color:#23263a;font-size:18px}',
+  '.$mopt small{display:block;font-size:14px;color:#4a5072}',
+  '.$mopt .$mk{flex:0 0 auto;min-width:22px;height:22px;border-radius:4px;background:#35508f;color:#fff;font-size:16px;display:flex;align-items:center;justify-content:center}',
+  '.$mopt.$ok{background:#dcf4e6;border-color:#1f8a52}.$mopt.$no{background:#ffe0e4;border-color:#d63a4a}',
+  '@keyframes $smugk{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-3px) rotate(-5deg)}}',
+  '@keyframes $madk{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}',
+  '@media (max-height:400px){.$crs{width:48px;height:48px}.$info{min-height:44px;padding:4px 8px}.$tab{min-height:30px}.$mopt{min-height:40px}}'
+].join('\n');
+partCss += '\n' + KIT2_CSS;
+
+var TAUNTS = {
+  start: ['Let me see you try.', 'Your network is my playground.'],
+  good: ['Argh! How did you see that?', 'Fine. Lucky guess.', 'Hmph. I will try harder.'],
+  bad: ['Ha! You missed it.', 'Too easy. Thanks!', 'Delicious. More mistakes?'],
+  hurt: ['Hey! That one was fine.', 'Seeing things now?'],
+  win: ['No! My plan...'], lose: ['Mine. All mine.']
+};
+
+function Creature(parent, mal, o) {
+  o = o || {};
+  var T = o.taunts || TAUNTS;
+  var C = { name: mal.name || 'Malware' };
+  var el = C.el = h('div', '$cr', null, parent);
+  var head = h('div', '$crh', null, el);
+  C.sprite = spriteEl(mal, '$crs', o.px || 64);
+  head.appendChild(C.sprite);
+  h('div', '$crn', C.name, head);
+  var mood = h('div', '$mood', null, head);
+  var face = h('div', '$face', null, mood);
+  h('i', null, null, face); h('i', null, null, face); h('b', null, null, face);
+  var moodTx = h('span', null, 'watching', mood);
+  var bub = C.bub = h('div', '$crb', null, el);
+  C.mood = function (m, word) {
+    if (m === 'mad' && C.sprite && C.sprite.mal) C.sprite.mal.hit();
+    el.className = cx('$cr' + (m ? ' $m-' + m : ''));
+    moodTx.textContent = word || (m === 'smug' ? 'smug' : m === 'mad' ? 'annoyed' : 'watching');
+  };
+  C.sayText = function (t) {
+    bub.textContent = C.name + ': "' + t + '"';
+    bub.classList.remove(P + 'bpop'); void bub.offsetWidth; bub.classList.add(P + 'bpop');
+  };
+  C.say = function (kind) { var a = T[kind] || TAUNTS[kind]; if (a) C.sayText(pick(a)); };
+  C.say('start');
+  return C;
+}
+
+function InfoBar(parent) {
+  var el = h('div', '$info', null, parent);
+  el.setAttribute('data-bar', 'info');
+  return {
+    el: el,
+    set: function (headline, hcls, body, b) {
+      el.textContent = '';
+      var tx = h('div', '$itx', null, el);
+      if (headline) h('span', '$hd ' + (hcls || ''), headline, tx);
+      if (body) h('span', hcls === '$soft' ? '$soft' : null, body, tx);
+      if (b) {
+        var x = btn(b.label, '$go', el, b.fn);
+        if (b.act) x.setAttribute('data-act', b.act);
+        return x;
+      }
+      return null;
+    }
+  };
+}
+
+function Tabs(parent, tabs, onChange) {
+  var row = h('div', '$tabs', null, parent), btns = {}, T = { cur: null, row: row };
+  tabs.forEach(function (t) {
+    var b = btn(t.label, '$tab', row, function () { T.set(t.id); });
+    b.setAttribute('data-act', 'tab-' + t.id);
+    btns[t.id] = b;
+  });
+  T.set = function (id) {
+    T.cur = id;
+    Object.keys(btns).forEach(function (k) { btns[k].className = cx('$btn $tab' + (k === id ? ' $sel' : '')); });
+    if (onChange) onChange(id);
+  };
+  T.show = function (on) { row.style.display = on ? '' : 'none'; };
+  return T;
+}
+
+/* options: [{text, sub, ok (optional, for styling after a pick), key}] ; onPick(index, option, card). Returns {close, el, mark}. */
+function Modal(sh, title, options, onPick, extra) {
+  var w = h('div', '$modal', null, sh.main);
+  w.setAttribute('data-act', 'modal');
+  var c = h('div', '$mcard $sc', null, w);
+  h('div', '$mh', title, c);
+  if (extra) h('div', '$ms', extra, c);
+  var bs = [], map = {}, M = { el: w, btns: bs, closed: false };
+  options.forEach(function (o, i) {
+    var b = h('button', '$btn $mopt', null, c);
+    b.type = 'button';
+    h('span', '$mk', String(i + 1), b);
+    var tx = h('span', null, null, b);
+    tx.appendChild(document.createTextNode(o.text));
+    if (o.sub) h('small', null, o.sub, tx);
+    b.setAttribute('data-opt', String(i));
+    b.addEventListener('click', function () { sfx('tap'); if (!M.closed && onPick) onPick(i, o, M); });
+    bs.push(b);
+    if (i < 9) map[String(i + 1)] = function () { if (!M.closed && onPick) onPick(i, o, M); };
+  });
+  map.Escape = function () { if (M.cancel) M.cancel(); };
+  sh.key(map);
+  M.mark = function (i, ok) { bs[i].classList.add(P + (ok ? 'ok' : 'no')); };
+  M.close = function () {
+    if (M.closed) return;
+    M.closed = true;
+    var ix = sh.keyMaps.indexOf(map); if (ix >= 0) sh.keyMaps.splice(ix, 1);
+    if (w.parentNode) w.parentNode.removeChild(w);
+  };
+  return M;
+}
+
+/* seeded random: Rng(seed) -> function () in [0,1) */
+function Rng(seed) {
+  var s = (seed >>> 0) || 1;
+  return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+}
+function starsFrom(mistakes, hints, win) {
+  if (!win) return 0;
+  if (mistakes <= 0 && hints <= 1) return 3;
+  if (mistakes <= 1 || (mistakes <= 2 && hints <= 1)) return 2;
+  return 1;
+}
+function fmtTime(s) { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
+function lev(a, b) {
+  var m = [], i, j;
+  for (i = 0; i <= a.length; i++) m[i] = [i];
+  for (j = 0; j <= b.length; j++) m[0][j] = j;
+  for (i = 1; i <= a.length; i++) for (j = 1; j <= b.length; j++)
+    m[i][j] = Math.min(m[i - 1][j] + 1, m[i][j - 1] + 1, m[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return m[a.length][b.length];
+}
+/* ---------- end of kit2.js ---------- */
+
+/* ====== Rig Workshop in 3D (chapter 32 and every rebuild). Same job, texts, focuses, hearts and result as the classic bench in tier4 (rigworkshop):
+   0 focus  1 seat the board  2 screws  3 fit the focus part, battery wires, solder  4 cables  5 multimeter, hot air, new part, power  6 lid  7 OS by typing.
+   The picture comes from rig3d.js (engine.js). If that cannot run, or the player asks for it, the classic bench opens instead. */
+var RW_FOCUS = {
+  defender: { name: 'Defender', team: 'blue team', color: '#2f7bd8', dark: '#1a4a8a', glow: '#8fd0ff', badge: 'D',
+    part: 'Network monitor card', port: 'NET2', partWhy: 'The monitor card watches the network traffic, so it plugs into the second network port.',
+    blurb: 'Watch your own network. Logs and alerts first.', app: 'Threat Hunt' },
+  redteam: { name: 'Ethical hacker', team: 'red team', color: '#d8463a', dark: '#8a2a22', glow: '#ffb0a0', badge: 'R',
+    part: 'Wi-Fi test adapter', port: 'USB-A', partWhy: 'A test adapter is a USB device, so it goes in the USB port.',
+    blurb: 'Test only what you are allowed to. Scope first, tools second.', app: 'Scope Check' },
+  forensics: { name: 'Forensics', team: 'investigator', color: '#2f9a5e', dark: '#1b5c38', glow: '#9ff0bf', badge: 'F',
+    part: 'Write-blocker and evidence drive', port: 'SATA', partWhy: 'The evidence drive is a disk, so it goes on the disk port, through the write-blocker.',
+    blurb: 'Keep the evidence exactly as you found it. Hash everything.', app: 'Timeline' },
+  privacy: { name: 'Privacy and crypto', team: 'privacy', color: '#8656cc', dark: '#4e2f80', glow: '#d4b8ff', badge: 'P',
+    part: 'Secure key chip', port: 'I2C', partWhy: 'The key chip talks on the small chip bus, I2C, next to the processor.',
+    blurb: 'Protect what is stored. Encrypt it and keep the keys safe.', app: 'Codebreak' }
+};
+var RW_ORDER = ['defender', 'redteam', 'forensics', 'privacy'];
+var RW_IMG_OK = 'b4e1f0c2a97d3e58c6f2a1d09e7b44c3d8a6f5e1029c7b3a4d6e8f1a2c5b7d90';
+var RW_IMG_BAD = 'b4e1f0c2a97d3e58c6f2a1d09e7b44c3d8a6f5e1029c7b3a4d6e8f1a2c5b7d91';
+var RW_RULE = 'THE RULE OF THE RIG: only test what you own, or what you have written permission to test. Keep the evidence, report what you find, and never use it to hurt anyone.';
+
+partCss += '\n' + [
+  '.$b3{position:absolute;left:0;top:0;width:100%;height:100%;display:block;image-rendering:pixelated;touch-action:none;outline:none}',
+  '.$b3p{position:absolute;z-index:3;background:rgba(16,18,42,.93);border:0 solid #4c5ec4;display:flex;flex-direction:column;gap:6px;padding:8px 10px;min-height:0;touch-action:pan-y}',
+  '.$b3h{flex:0 0 auto;display:flex;align-items:baseline;gap:8px}.$b3h b{font-weight:normal;font-size:23px;line-height:1.05;color:#eef0fa}.$b3h span{font-size:16px;color:#5ae0ff;white-space:nowrap}',
+  '.$b3m{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:6px;touch-action:pan-y}.$b3m>*{flex:0 0 auto}',
+  '.$b3s{font-size:17px;line-height:1.18;color:#dfe3fa}',
+  '.$b3p .$info{border-width:2px 0 0;border-radius:0;background:none;padding:6px 0 0;min-height:0;max-height:52%;overflow-y:auto;flex-wrap:wrap;touch-action:pan-y}.$b3p .$info .$itx{flex:1 1 150px;font-size:16px}.$b3p .$info .$go{flex:1 1 120px;min-height:44px}',
+  '.$b3r{display:flex;flex-wrap:wrap;gap:6px}.$b3r .$btn{flex:1 1 110px;min-height:44px}.$b3r .$sel{border-color:#ffe14a;background:#4a4320}',
+  '.$b3f{display:grid;grid-template-columns:1fr;gap:6px}.$b3f .$btn{justify-content:flex-start;text-align:left;min-height:44px;border-width:2px;border-left-width:10px;background:#20243a;flex-direction:column;align-items:flex-start;gap:1px;font-size:18px}.$b3f small{font-size:15px;color:#c8cdf0;line-height:1.1}.$b3f .$sel{background:#343a5c}',
+  '.$b3l{position:absolute;left:0;top:0;z-index:2;pointer-events:none;font-size:17px;line-height:1;padding:2px 6px;background:#12142e;border:2px solid #4c5ec4;color:#f4f2ff;white-space:nowrap;will-change:transform}.$b3l.$ok{border-color:#3fbf7a;color:#8fe3a2}.$b3l.$no{border-color:#ff4a5a;color:#ffb0b8}',
+  '.$b3g{position:absolute;left:0;top:0;z-index:4;pointer-events:none;width:190px;height:22px;border:3px solid #f4f2ff;background:#3a4a8a;overflow:hidden}.$b3g i{position:absolute;top:0;bottom:0;background:#2f9c64}.$b3g u{position:absolute;top:0;bottom:0;right:0;background:#a83a3a}.$b3g b{position:absolute;left:0;top:0;bottom:0;border-right:5px solid #ffe14a}',
+  '.$b3w{position:absolute;left:0;top:0;right:0;bottom:0;z-index:6;background:#141230;display:flex;align-items:center;justify-content:center;font-size:24px}',
+  '.$b3q{font-size:15px;color:#a9b0d0}',
+  '.$b3k{padding:4px 8px;gap:4px}.$b3k .$b3h,.$b3k .$b3q{display:none}.$b3k .$info{display:none!important}.$b3k .$info:has([data-act=next]){display:flex!important}.$b3k .$rwterm{min-height:34px!important}',
+  '.$b3x>.$rwterm,.$b3x>.$rwin,.$b3x>.$b3q,.$b3z>.$rwin,.$b3z>.$b3q,.$b3z>.$rwgoal,.$b3y>.$b3q{display:none}'
+].join('\n');
+partCss += '\n' + [
+  '.$rwterm{background:#06080f;border:2px solid #2e3a5c;border-radius:6px;padding:6px 8px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;color:#cfe8d0;min-height:150px;max-height:46vh;overflow-y:auto;white-space:pre-wrap;overflow-wrap:anywhere;touch-action:pan-y}',
+  '.$rwterm .$e{color:#ff8a8a}.$rwterm .$g{color:#8fe3a2}.$rwterm .$c{color:#ffd60a}.$rwterm .$d{color:#8fa0c8}',
+  '.$rwgoal{font-size:14px;color:#ffd60a}',
+  '.$rwin{display:flex;gap:4px;align-items:center}',
+  '.$rwin input{flex:1 1 auto;min-width:0;min-height:40px;background:#06080f;border:2px solid #22d3ee;border-radius:6px;color:#eef0fa;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:16px;padding:3px 7px}',
+  '.$rwin .$btn{min-height:40px;padding:3px 9px;font-size:14px}',
+  '.$rwcfg{display:flex;flex-direction:column;gap:3px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}',
+  '.$rwcfg .$btn{justify-content:flex-start;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;min-height:34px}',
+  '.$rwhome{border:3px solid;border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:4px;align-items:center;text-align:center}'
+].join('\n');
+
+function classic(opts) { var c = window.NSRigClassic; if (c && c.start) return c.start(opts); }
+function has3d() { try { var c = document.createElement('canvas'), g = window.WebGL2RenderingContext && c.getContext('webgl2'); if (!g) return false; var x = g.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); return true; } catch (e) { return false; } }
+function loadEngine(cb) {
+  if (window.NSRig3D) return cb(true);
+  var s = document.createElement('script'), done = false; s.src = (window.NS_RIG3D_SRC || 'rig3d.js');
+  function fin(ok) { if (done) return; done = true; if (!ok && s.parentNode) s.parentNode.removeChild(s); cb(ok); }
+  s.onload = function () { fin(!!window.NSRig3D); }; s.onerror = function () { fin(false); }; setTimeout(function () { fin(!!window.NSRig3D); }, 20000);
+  document.head.appendChild(s);
+}
+
+function start(opts) {
+  opts = opts || {};
+  if (opts.embedded || !has3d()) return classic(opts);
+  if (staleCheck()) return;
+  injectCss();
+  var lives = clamp(opts.lives | 0 || 5, 1, 6), lv = clamp(opts.level | 0 || 3, 1, 5);
+  var WIN = lv <= 2 ? 1.35 : lv >= 5 ? 0.75 : 1;
+  var TQ = { lo: 60 - 9 * (WIN - 1) * 2, hi: 60 + 22 * WIN }, HT = { lo: 55 - 10 * (WIN - 1), hi: 55 + 28 * WIN };   /* the same green zones as the classic bench */
+  var NAMES = ['Choose your focus', 'Seat the board', 'Drive the screws', 'Fit and solder', 'Connect the cables', 'Test and repair', 'Close the case', 'Set up the OS'];
+  var first = rnd(1, 3), CAPV = ['10 uF', '100 uF', '470 uF'], capv = shuffle(CAPV), bad = rnd(0, 2);
+  var S = { over: false, stage: 0, mistakes: 0, right: 0, streak: 0, best: 0, focus: null, waiting: false,
+    turn: first, seated: false, screws: [], cscrews: [], cur: 0, torque: 0, holding: false,
+    placed: false, joints: [], jid: null, temp: 0, heating: false, polarity: {}, cables: [], flip: false,
+    caps: capv.map(function (v, i) { return { v: v, bad: i === bad, off: false, read: null }; }), spares: shuffle(CAPV), fault: 'find', tool: 'meter', hot: null, probe: null, lcd: '',
+    lid: false, power: false, done: false, log: ['No system yet.', 'Waiting for the', 'SD card...'], host: '',
+    term: { step: 0, lines: [], fails: 0, hist: [], hi: -1, flashed: null, hashSeen: {}, booted: false, pass: false, sshEdited: false, sshCfg: true, user: '', host: '', mode: '' } };
+  var sh = Shell(opts, { title: 'Rig Workshop', lives: lives, hint: hint, closable: true }), R = sh.R;
+  var B = null, ready = 0, begun = false, labels = {}, L0 = '';
+  var canvas = h('canvas', '$b3', null, sh.main); canvas.setAttribute('data-act', 'bench'); canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', 'The workbench. Arrow keys choose a part, Space uses it.');
+  var lay = h('div', null, null, sh.main), gauge = h('div', '$b3g', null, sh.main), gz = h('i', null, null, gauge), gr = h('u', null, null, gauge), gb = h('b', null, null, gauge); gauge.style.display = 'none'; gauge.setAttribute('data-act', 'meter');
+  var panel = h('div', '$b3p', null, sh.main), head = h('div', '$b3h', null, panel), hName = h('b', null, '', head), hNum = h('span', null, '', head), main = h('div', '$b3m $sc', null, panel), ib = InfoBar(panel); ib.el.setAttribute('aria-live', 'polite');
+  var wait = h('div', '$b3w', 'Setting up the bench...', sh.main);
+  var F = function () { return RW_FOCUS[S.focus] || RW_FOCUS.defender; };
+  sh.onDestroy.push(function () { if (B) B.destroy(); B = null; });
+
+  /* ---------- layout: the panel beside the bench (wide) or under it (upright); the camera uses what is left ---------- */
+  var lw = 0, lh = 0, lk = '';
+  function layout() {
+    var w = sh.main.clientWidth, hh = sh.main.clientHeight, os = S.stage === 7, k = String(S.stage); if (w === lw && hh === lh && k === lk) return; lw = w; lh = hh; lk = k;
+    var wide = w > hh * 1.15, st = panel.style, safe;
+    if (wide) { var pw = Math.round(os ? Math.max(330, w * .52) : clamp(w * .33, 236, 350)); if (os && hh < 230) pw = w; st.left = '0'; st.top = '0'; st.bottom = '0'; st.right = 'auto'; st.width = pw + 'px'; st.height = 'auto'; st.borderWidth = '0 2px 0 0'; safe = [Math.min(.9, pw / w + .015), .06, .985, .96]; }
+    else { var ph = Math.round(os ? (hh < 470 ? hh : hh * .66) : clamp(hh * (S.stage === 0 || S.stage === 4 || S.stage === 5 ? .4 : .31), 200, 380)); st.left = '0'; st.right = '0'; st.bottom = '0'; st.top = 'auto'; st.width = 'auto'; st.height = ph + 'px'; st.borderWidth = '2px 0 0'; safe = [.03, .05, .97, Math.max(.12, 1 - ph / hh - .02)]; }
+    panel.classList.toggle(P + 'b3k', os && hh < 250);
+    if (B) { B.resize(); B.safe(safe); }
+    if (os && tEl) R.later(function () { if (tEl) tEl.scrollTop = tEl.scrollHeight; }, 60);
+  }
+
+  /* ---------- words on the bench ---------- */
+  var ALIAS = { board: 'Circuit board', part: 'Your focus part', sock: 'White outline', wr: 'Red battery wire', wb: 'Black battery wire', pwr: 'Power header', batp: 'Battery + pad', batn: 'Battery - pad', fa: 'Part, pin A', fb: 'Part, pin B', ribbon: 'Ribbon cable', ant: 'Antenna lead', foc: 'Focus cable', hdr: 'Ribbon header', lid: 'Lid' };
+  function pn() { var t = F().part; return /^Wi-Fi/.test(t) ? t : t.charAt(0).toLowerCase() + t.slice(1); }
+  function nameOf(id) { if (ALIAS[id]) return ALIAS[id]; if (/^f-/.test(id)) return RW_FOCUS[id.slice(2)].name; if (/^p-/.test(id)) return 'Port ' + id.slice(2); if (/^cap/.test(id)) return 'Capacitor C' + (+id.slice(3) + 1); if (/^new/.test(id)) return 'New capacitor ' + S.spares[+id.slice(3)]; if (/^s/.test(id)) return 'Screw ' + (+id.slice(1) + 1); if (/^c/.test(id)) return 'Case screw ' + (+id.slice(1) + 1); return id; }
+  function tags() {
+    var T = [], s = S.stage;
+    if (s === 0) RW_ORDER.forEach(function (k) { if (lw > 640 || S.focus === k) T.push(['f-' + k, RW_FOCUS[k].name, S.focus === k ? 'ok' : '', -34]); });
+    if (s === 3 && S.placed) { S.joints.forEach(function (j) { if (!j.done && j.pad) T.push([j.id, j.pad, '', 0, -30]); }); }
+    if (s === 4) { B && B.PORTS.forEach(function (p) { T.push(['p-' + p, p, S.cables.some(function (c) { return c.done && c.right === p; }) ? 'ok' : '', B.PORTS.indexOf(p) % 2 ? -44 : -20]); }); S.cables.forEach(function (c) { if (!c.done) T.push([c.obj, c.short, '', 26]); }); }
+    if (s === 5) { S.caps.forEach(function (c, i) { T.push(['cap' + i, 'C' + (i + 1) + (c.off ? ' empty' : c.read ? ' ' + c.read : ''), c.read === 'OL' ? 'ok' : c.read || c.off ? 'no' : '', i === 1 ? -50 : -26]); }); if (S.fault === 'replace') S.spares.forEach(function (v, i) { T.push(['new' + i, v, '', 26]); }); }
+    return T;
+  }
+  function drawTags() {
+    var T = B && begun ? tags() : [], k = JSON.stringify(T); if (k !== L0) { L0 = k; lay.textContent = ''; labels = {}; T.forEach(function (t) { var e = h('div', '$b3l ' + (t[2] ? '$' + t[2] : ''), t[1], lay); e.setAttribute('data-tag', t[0]); labels[t[0]] = [e, t[3], e.offsetWidth, e.offsetHeight, t[4] || 0]; }); }
+    Object.keys(labels).forEach(function (id) { var l = labels[id], p = B.pos(id); l[0].style.visibility = p && p.on ? '' : 'hidden'; if (p) l[0].style.transform = 'translate(' + Math.round(clamp(p.x + l[4] - l[2] / 2, 2, Math.max(2, lw - l[2] - 2))) + 'px,' + Math.round(p.y + l[1] - l[3] / 2) + 'px)'; });
+    var hid = S.holding ? (S.stage === 6 ? 'c' : 's') + S.cur : S.heating ? (S.stage === 5 ? S.hot : S.jid) : null, sc = hid && (S.stage === 2 || S.stage === 6), q = hid && B.pos(hid); gauge.style.display = q ? '' : 'none';
+    if (q) { var z = sc ? TQ : HT, v = sc ? S.torque / 1.1 : S.temp, m = sc ? 1.1 : 1; gz.style.left = z.lo / m + '%'; gz.style.width = (z.hi - z.lo) / m + '%'; gr.style.left = z.hi / m + '%'; gb.style.width = clamp(v, 0, 100) + '%'; gauge.style.transform = 'translate(' + Math.round(clamp(q.x - 95, 4, lw - 194)) + 'px,' + Math.round(clamp(q.y - 86, 4, lh - 30)) + 'px)'; }
+  }
+
+  /* ---------- what can be touched now ---------- */
+  function items() {
+    if (!live() || !begun) return [];
+    var s = S.stage;
+    if (s === 0) return RW_ORDER.map(function (k) { return { id: 'f-' + k, kind: 'tap' }; });
+    if (s === 1) return [{ id: 'board', kind: 'tap' }];
+    if (s === 2) return hold(S.screws, 's');
+    if (s === 3) { if (!S.placed) return [{ id: 'part', kind: 'drag', to: ['sock'] }];
+      var a = []; if (!S.polarity['+']) a.push({ id: 'wr', kind: 'drag', to: batPads() }); if (!S.polarity['-']) a.push({ id: 'wb', kind: 'drag', to: batPads() });
+      S.joints.forEach(function (j) { if (!j.done && !needWire(j)) a.push({ id: j.id, kind: 'hold' }); }); return a; }
+    if (s === 4) return S.cables.filter(function (c) { return !c.done; }).map(function (c) { return c.id === 'ribbon' ? { id: 'ribbon', kind: 'drag', to: ['hdr'], tap: true } : { id: c.obj, kind: 'drag', to: freePorts() }; });
+    if (s === 5) { if (S.fault === 'replace') return S.spares.map(function (v, i) { return { id: 'new' + i, kind: 'drag', to: ['cap' + bad] }; }); return S.caps.map(function (c, i) { return { id: 'cap' + i, kind: S.tool === 'air' ? 'hold' : 'tap' }; }); }
+    if (s === 6) return S.lid ? hold(S.cscrews, 'c') : [{ id: 'lid', kind: 'tap' }];
+    return [];
+  }
+  function hold(list, p) { var o = []; list.forEach(function (x, i) { if (!x.done) o.push({ id: p + i, kind: 'hold' }); }); return o; }
+  function batPads() { var o = []; if (!S.polarity['+']) o.push('batp'); if (!S.polarity['-']) o.push('batn'); return o; }
+  function freePorts() { return B.PORTS.filter(function (p) { return !S.cables.some(function (c) { return c.done && c.right === p; }); }).map(function (p) { return 'p-' + p; }); }
+  function needWire(j) { return j.pad && !S.polarity[j.pad]; }
+
+  /* ---------- helpers ---------- */
+  var ibSet = ib.set; ib.set = function () { ib.el.style.display = ''; return ibSet.apply(ib, arguments); };
+  function quiet() { ibSet('', '', ''); ib.el.style.display = 'none'; }
+  function stat() { hName.textContent = NAMES[S.stage]; hNum.textContent = (S.stage + 1) + '/8'; }
+  function miss(n, headline, why) {
+    S.mistakes++; S.streak = 0; sfx('wrong'); sh.hearts.set(sh.hearts.n - n); sh.shake(panel);
+    if (sh.hearts.n <= 0) { S.waiting = true; stopHolds(); ib.set(headline, '$bad', why, { label: 'Continue', act: 'next', fn: function () { finish(false); } }); return true; }
+    ib.set(headline, '$bad', why); return false;
+  }
+  function good(headline, why) { S.right++; S.streak++; S.best = Math.max(S.best, S.streak); sfx('correct'); if (headline) ib.set(headline, '$good', why || ''); }
+  function live() { return !S.over && sh.started && !S.waiting && sh.hearts.n > 0; }
+  function stopHolds() { S.holding = false; S.heating = false; S.hot = null; if (B) B.release(); }
+  function nextStage(headline, why) {
+    S.waiting = true; stopHolds();
+    ib.set(headline, '$good', why, { label: 'Next step', act: 'next', fn: function () { S.waiting = false; S.stage++; setup(); draw(); quiet(); } });
+  }
+  function hint() {
+    switch (S.stage) {
+      case 0: return 'There is no wrong focus. Pick the kind of security work you want your Rig to be best at.';
+      case 1: return 'Look at the gold post in the back left corner of the case. Turn the board until its cut corner is back left too, then seat it.';
+      case 2: return 'Hold on a screw and watch the bar. Let go inside the green: snug, not forced.';
+      case 3: return !S.placed ? 'Drag your part from the tray onto the white outline.' : !S.polarity['+'] || !S.polarity['-'] ? 'Red goes to +, black goes to -. Drag each wire to its pad on the left of the board.' : 'Hold the iron on a gold pad until the bar is green, then let go: that feeds the solder. Heat the pad, not the solder.';
+      case 4: var rb = S.cables[0]; return rb && !rb.done ? 'The red stripe on the ribbon marks wire 1. It goes on the side with the white dot. Tap the ribbon to turn it over.' : 'Read the names on the ports. The antenna lead goes to ANT. ' + F().partWhy;
+      case 5: return S.fault === 'find' ? 'Measure all three. The one that beeps and reads 0.0 is shorted. Pick Hot air and hold it on that one.' : S.fault === 'replace' ? 'The new part must have the same value as the old one: ' + S.caps[bad].v + '.' : 'Measure all three again after a repair. Then power on.';
+      case 6: return 'Put the lid on, then drive both case screws the same way: let go in the green.';
+      case 7: return termHint(true);
+    }
+    return '';
+  }
+  function setup() {
+    var f = F();
+    if (S.stage === 2) { S.screws = [0, 1, 2, 3].map(function () { return { done: false, t: 0 }; }); S.cur = 0; S.torque = 0; }
+    else if (S.stage === 3) { S.joints = [{ id: 'pwr' }, { id: 'batp', pad: '+' }, { id: 'batn', pad: '-' }, { id: 'fa' }, { id: 'fb' }].map(function (j) { j.done = false; j.bad = false; return j; }); S.temp = 0; }
+    else if (S.stage === 4) S.cables = [{ id: 'ribbon', obj: 'ribbon', kind: 'ribbon', short: 'Ribbon', pin1: Math.random() < .5 ? 'left' : 'right', done: false }, { id: 'ant', obj: 'ant', kind: 'antenna', short: 'Antenna', right: 'ANT', why: 'The antenna lead is the thin coax cable: it only belongs on the ANT port.', done: false }, { id: 'focus', obj: 'foc', kind: 'focus', short: f.part.split(' ')[0] === 'Network' ? 'Monitor card' : S.focus === 'redteam' ? 'Test adapter' : S.focus === 'forensics' ? 'Evidence drive' : 'Key chip', right: f.port, why: f.partWhy, done: false }];
+    else if (S.stage === 6) { S.cscrews = [0, 1].map(function () { return { done: false, t: 0 }; }); S.cur = 0; S.torque = 0; }
+    else if (S.stage === 7) termSetup();
+  }
+
+  /* ---------- touches, from the engine ---------- */
+  function onTap(id) {
+    if (!live()) return;
+    if (/^f-/.test(id)) return chooseFocus(id.slice(2));
+    if (id === 'board') return turnBoard();
+    if (id === 'ribbon') { S.flip = !S.flip; sfx('tap'); return; }
+    if (id === 'lid') return putLid();
+    if (/^cap/.test(id)) return measure(+id.slice(3));
+  }
+  function onDown(id) {
+    if (!live()) return;
+    if (/^[sc]\d$/.test(id)) { var l = S.stage === 6 ? S.cscrews : S.screws, i = +id.slice(1); if (!l[i] || l[i].done) return; S.cur = i; S.torque = l[i].t; S.holding = true; return; }
+    if (/^cap/.test(id)) { var n = +id.slice(3); if (S.fault !== 'find' || !S.caps[n].bad) { miss(1, 'That one was fine.', 'Heating a good part only risks damaging it. Measure first, and repair only the one that beeps.'); if (B) B.release(); return; } S.hot = id; S.temp = 0; S.heating = true; S.probe = null; return; }
+    if (S.jid !== id) S.temp = 0; S.jid = id; S.heating = true;
+  }
+  function onUp(id, cancelled) {
+    if (S.holding) { S.holding = false; if (!cancelled) screwRelease(); return; }
+    if (!S.heating) return; S.heating = false; if (cancelled) { S.hot = null; S.temp = 0; return; }
+    if (S.stage === 5) airRelease(); else solderRelease();
+  }
+  function onDrop(id, dest) {
+    if (!live()) return;
+    if (!dest) { ib.set('Not there.', '$soft', id === 'part' ? 'Line it up with the white outline on the board.' : 'Bring it to one of the green rings.'); return; }
+    if (id === 'part') { S.placed = true; good('It fits.', 'Your ' + pn() + ' is in place. Now the battery: red wire to +, black wire to -.'); B.spark('sock', '#8fe3ff'); return draw(); }
+    if (id === 'wr' || id === 'wb') return wire(dest === 'batp' ? '+' : '-', id === 'wr' ? 'red' : 'black');
+    if (/^new/.test(id)) return replace(+id.slice(3));
+    cable(id, dest);
+  }
+
+  R.loop(function (dt) {
+    if (S.over || !B || !begun) return;
+    if (S.holding) { S.torque = Math.min(110, S.torque + dt * 55); if (S.torque >= 110) { S.holding = false; B.release(); screwRelease(); } }
+    if (S.heating) { S.temp = Math.min(101, S.temp + dt * 48); if (S.temp >= 101) { S.heating = false; B.release(); overheat(); } } else if (S.temp > 0) S.temp = Math.max(0, S.temp - dt * 40);
+    if (S.stage === 7) { S.done = STEPS.length > 0 && S.term.step >= STEPS.length; S.host = S.term.host; var ed = S.term.mode === 'edit'; main.classList.toggle(P + 'b3x', ed); if (S.done && !main.classList.contains(P + 'b3z')) { main.classList.add(P + 'b3z'); R.later(function () { if (tEl) tEl.scrollTop = tEl.scrollHeight; }, 60); } main.classList.toggle(P + 'b3y', S.term.booted); if (S.term.booted) S.log = S.term.lines.map(function (l) { return l.t; }); }
+    layout(); B.tick(dt, S, items()); B.pace(dt); drawTags();
+  });
+
+  /* ---------- 1 board, 2 and 6 screws ---------- */
+  function turnBoard() { if (!live() || S.seated) return; S.turn++; sfx('tap'); }
+  function seat() {
+    if (!live()) return;
+    if (S.turn % 4 !== 0) { miss(1, 'It does not fit that way.', 'Forcing a board onto the posts the wrong way round cracks it. The cut corner must sit at the gold post.'); return; }
+    S.seated = true; good(); nextStage('Seated.', 'The cut corner matches the gold post, so the board sits flat on all four posts.');
+  }
+  function putLid() { if (!live() || S.lid) return; S.lid = true; sfx('tap'); draw(); ib.set('Lid on.', '$good', 'Now the two case screws.'); }
+  function screwRelease() {
+    if (!live()) return;
+    var L = S.stage === 6 ? S.cscrews : S.screws, s = L[S.cur]; if (!s || s.done) return;
+    s.t = S.torque;
+    if (S.torque < TQ.lo) { ib.set('Still loose.', '$soft', 'A loose screw rattles and the board flexes. Hold it again to tighten it a little more.'); return; }
+    if (S.torque > TQ.hi) { s.t = 0; S.torque = 0; miss(1, 'Too tight: the thread stripped.', 'Forcing a screw past snug strips the thread or cracks the board. A new screw is in; go gently this time.'); return; }
+    s.done = true; good(); B.spark((S.stage === 6 ? 'c' : 's') + S.cur, '#e8eefc');
+    var left = L.filter(function (x) { return !x.done; }).length; S.torque = 0;
+    if (!left) { if (S.stage === 2) nextStage('Board secured.', 'All four screws are snug, so the board sits flat and cannot rattle.'); else nextStage('Case closed.', 'The lid is on and both screws are snug.'); return; }
+    ib.set('Snug.', '$good', left + ' to go. Working corner to opposite corner keeps the board flat.');
+  }
+
+  /* ---------- 3 solder ---------- */
+  function jt() { return S.joints.filter(function (j) { return j.id === S.jid; })[0]; }
+  function overheat() {
+    if (S.stage === 5) { S.temp = 0; S.hot = null; miss(1, 'The board got too hot.', 'Too much hot air burns the board around the part. Take the air away while the bar is green.'); return; }
+    var j = jt(); S.temp = 0; if (!j) return; j.bad = true; miss(1, 'The pad lifted.', 'Held too long, the copper pad peels off the board. Let go while the bar is green. (The pad was repaired: try again.)');
+  }
+  function solderRelease() {
+    var j = jt(); if (!live() || !j || j.done) return; var v = S.temp; 
+    if (v < 14) { ib.set('Keep holding.', '$soft', 'Hold the iron on the pad until the bar reaches the green, then let go.'); return; }
+    S.temp = 0;
+    if (v < HT.lo) { j.bad = true; miss(1, 'A dull cold joint.', 'The pad was not hot enough, so the solder sat on top in a dull lump. It will crack. Heat the pad until the bar is green.'); return; }
+    if (v > HT.hi) { j.bad = true; miss(1, 'Too hot: burnt flux.', 'The flux burned away and the joint went grainy. Let go a little earlier, while the bar is green.'); return; }
+    j.done = true; j.bad = false; good(); B.spark(j.id);
+    var left = S.joints.filter(function (x) { return !x.done; }).length;
+    if (!left) return nextStage('Every joint is shiny.', 'Shiny, cone-shaped joints carry power safely. Red to +, black to -: the battery is the right way round.');
+    ib.set('Shiny joint.', '$good', 'Smooth and shiny, shaped like a small volcano. ' + left + ' to go.');
+  }
+  function wire(pad, colour) {
+    if (colour !== (pad === '+' ? 'red' : 'black')) { miss(1, 'Wrong way round!', 'Battery wires: red is +, black is -. Reversed power can burn out the board the moment it switches on.'); return; }
+    S.polarity[pad] = colour; good('Right wire.', S.polarity['+'] && S.polarity['-'] ? 'Both wires are in place. Now solder all five gold pads.' : (pad === '+' ? 'Red' : 'Black') + ' wire to the ' + pad + ' pad.'); draw();
+  }
+
+  /* ---------- 4 cables ---------- */
+  function cable(obj, dest) {
+    var cb = S.cables.filter(function (c) { return c.obj === obj; })[0]; if (!cb || cb.done) return;
+    var ok = cb.kind === 'ribbon' ? (S.flip ? 'right' : 'left') === cb.pin1 : dest === 'p-' + cb.right;
+    if (!ok) { miss(1, cb.kind === 'ribbon' ? 'Flipped cable.' : 'Wrong port.', cb.kind === 'ribbon' ? 'The red stripe is wire 1 and must sit on the side with the white dot. Flipped, every signal lands on the wrong pin. Tap the ribbon to turn it over.' : cb.why); return; }
+    cb.done = true; good(); B.spark(dest, '#8fe3ff');
+    if (S.cables.every(function (c) { return c.done; })) return nextStage('All connected.', 'Ribbon stripe on pin 1, the antenna on ANT, and your ' + pn() + ' on ' + F().port + '.');
+    ib.set('Connected.', '$good', cb.kind === 'ribbon' ? 'Red stripe to pin 1.' : cb.why);
+  }
+
+  /* ---------- 5 multimeter, hot air, new part ---------- */
+  function setTool(k) { if (!live()) return; S.tool = k; S.probe = null; S.lcd = ''; draw(); }
+  function measure(i) {
+    if (!live() || S.stage !== 5 || S.fault === 'replace') return;
+    var c = S.caps[i]; S.probe = i; c.read = c.bad ? '0.0 BEEP' : 'OL'; S.lcd = c.bad ? '0.0' : 'OL'; sfx(c.bad ? 'wrong' : 'tap');
+    ib.set('C' + (i + 1) + ': ' + (c.bad ? '0.0 ohm, BEEP' : 'OL (open)'), c.bad ? '$bad' : '$soft', c.bad ? 'A beep means a short circuit inside. See the bulging brown top? This part is dead: pick Hot air to take it off.' : 'OL means no short between its two legs. Good.');
+  }
+  function airRelease() {
+    var v = S.temp, c = S.caps[bad]; S.hot = null; S.temp = 0; if (!live() || c.off) return;
+    if (v < HT.lo) { ib.set('Not melted yet.', '$soft', 'The solder is still solid. Hold the hot air until the bar is green, then let go to lift the part.'); return; }
+    if (v > HT.hi) { miss(1, 'Scorched.', 'The board around the part went brown. Lift the part as soon as the bar is green.'); return; }
+    c.off = true; c.read = null; S.fault = 'replace'; S.tool = 'meter'; good('It came off cleanly.', 'The old part says ' + c.v + '. Fit a new one with the same value.'); B.spark('cap' + bad, '#ffb070'); draw();
+  }
+  function replace(i) {
+    var c = S.caps[bad];
+    if (S.spares[i] !== c.v) { miss(1, 'Wrong value.', 'A capacitor must be replaced by the same value. This spot needs ' + c.v + ', not ' + S.spares[i] + '. The wrong one makes the power unsteady.'); return; }
+    c.bad = false; c.off = false; S.fault = 'recheck'; S.probe = null; S.lcd = ''; S.caps.forEach(function (x) { x.read = null; }); good('New part fitted.', 'Now measure all three again, to be sure nothing else is joined.'); B.spark('cap' + bad); draw();
+  }
+  function powerOn() {
+    if (!live()) return;
+    if (S.fault === 'replace') { ib.set('A part is missing.', '$soft', 'Fit the new capacitor first.'); return; }
+    if (S.fault === 'find') { miss(2, 'Magic smoke! (2 hearts)', 'You powered on with a short circuit. Always measure before first power. (The board survived: find the short and repair it.)'); return; }
+    var un = S.caps.map(function (c, i) { return c.read ? '' : 'C' + (i + 1); }).filter(Boolean);
+    if (un.length) { ib.set('Measure first.', '$soft', 'Check every one again after a repair. Still to measure: ' + un.join(', ') + '.'); return; }
+    good(); S.power = true; S.probe = null; S.lcd = ''; nextStage('First power: green lights.', 'No shorts, so the power came up cleanly. Now close the case.');
+  }
+
+  /* ---------- terminal ---------- */
+  var tEl = null, inEl = null, goalEl = null;
+  function out(text, cls) { S.term.lines.push({ t: text, c: cls || '' }); if (S.term.lines.length > 200) S.term.lines.shift(); if (tEl) { var d = h('div', cls ? '$' + cls : null, text, tEl); tEl.scrollTop = tEl.scrollHeight; return d; } }
+  function prompt() { return S.term.booted ? (S.term.user || 'rig') + '@' + (S.term.host || 'rig') + ':~$ ' : 'laptop:~$ '; }
+  function TS() {
+    var f = S.focus;
+    var steps = [
+      { goal: 'Find the SD card: list the disks.', cmd: 'lsblk', ok: /^lsblk(\s|$)/ },
+      { goal: 'List the files you downloaded.', cmd: 'ls', ok: /^ls(\s+-\w+)?\s*$/ },
+      { goal: 'Check the official image: print its SHA-256 hash and compare it with the download page.', cmd: 'sha256sum rigos.img', ok: /^sha256sum\s+rigos\.img$/ },
+      { goal: 'Flash the checked image to the SD card (the 29.7G one).', cmd: 'sudo dd if=rigos.img of=/dev/sdb bs=4M status=progress', flash: true },
+      { goal: 'Eject the card safely before you pull it out.', cmd: 'sudo eject /dev/sdb', ok: /^sudo\s+eject\s+\/dev\/sdb$/ },
+      { goal: 'Now on the Rig. Set a strong password for this account.', cmd: 'passwd', ok: /^passwd$/, pass: true },
+      { goal: 'Make a normal everyday user (lowercase name).', cmd: 'sudo adduser nova', ok: /^sudo\s+adduser\s+[a-z][a-z0-9_]{1,15}$/, user: true },
+      { goal: 'Turn on the firewall.', cmd: 'sudo ufw enable', ok: /^sudo\s+ufw\s+enable$/ },
+      { goal: 'Update the list of software and install the fixes.', cmd: 'sudo apt update && sudo apt upgrade', ok: /^sudo\s+apt\s+(update|update\s*&&\s*sudo\s+apt\s+(upgrade|full-upgrade)(\s+-y)?)$/ },
+      { goal: 'Give the Rig its own name.', cmd: 'sudo hostnamectl set-hostname myrig', ok: /^sudo\s+hostnamectl\s+set-hostname\s+[a-z][a-z0-9-]{1,20}$/, host: true },
+      { goal: 'Open the SSH settings to switch off password logins.', cmd: 'sudo nano /etc/ssh/sshd_config', ok: /^sudo\s+nano\s+\/etc\/ssh\/sshd_config$/, edit: true },
+      { goal: 'Restart SSH so the new setting is used.', cmd: 'sudo systemctl restart ssh', ok: /^sudo\s+systemctl\s+restart\s+(ssh|sshd)$/ }];
+    var X = {
+      defender: [
+        { goal: 'Defender: make the firewall write a log of what it blocks.', cmd: 'sudo ufw logging on', ok: /^sudo\s+ufw\s+logging\s+(on|low|medium)$/ },
+        { goal: 'Defender: read the newest lines of that log.', cmd: 'sudo tail /var/log/ufw.log', ok: /^sudo\s+tail(\s+-n\s*\d+)?\s+\/var\/log\/ufw\.log$/ }],
+      redteam: [
+        { goal: 'Ethical hacker: write your scope (the lab you are allowed to test) into scope.txt.', cmd: 'echo lab.rig.local > scope.txt', ok: /^echo\s+["']?lab\.rig\.local["']?\s*>\s*scope\.txt$/, scope: true },
+        { goal: 'Ethical hacker: run the scanner, limited to your scope file.', cmd: 'rigscan --scope scope.txt', ok: /^rigscan\s+--scope\s+scope\.txt$/ }],
+      forensics: [
+        { goal: 'Forensics: make a folder for this case.', cmd: 'mkdir case01', ok: /^mkdir\s+case01$/ },
+        { goal: 'Forensics: hash the evidence image and save the hash in the case folder.', cmd: 'sha256sum evidence.img > case01/evidence.sha256', ok: /^sha256sum\s+evidence\.img\s*>\s*case01\/evidence\.sha256$/ }],
+      privacy: [
+        { goal: 'Privacy: make a strong key pair for this Rig.', cmd: 'ssh-keygen -t ed25519', ok: /^ssh-keygen\s+-t\s+ed25519$/ },
+        { goal: 'Privacy: lock the private key so only you can read it.', cmd: 'chmod 600 ~/.ssh/id_ed25519', ok: /^chmod\s+600\s+~\/\.ssh\/id_ed25519$/ }]
+    };
+    return steps.concat(X[f] || [], [{ goal: 'Read the Rule of the Rig.', cmd: 'cat RULE.txt', ok: /^cat\s+RULE\.txt$/, rule: true }]);
+  }
+  var STEPS = [];
+  var VOCAB = ['lsblk', 'ls', 'sha256sum', 'rigos.img', 'rigos-mirror.img', 'sudo', 'dd', 'if=rigos.img', 'if=rigos-mirror.img', 'of=/dev/sdb', 'of=/dev/sda', 'bs=4M', 'status=progress', 'eject', '/dev/sdb', 'passwd', 'adduser', 'ufw', 'enable', 'logging', 'apt', 'update', 'upgrade', 'hostnamectl', 'set-hostname', 'nano', '/etc/ssh/sshd_config', 'systemctl', 'restart', 'ssh', 'tail', '/var/log/ufw.log', 'echo', 'scope.txt', 'lab.rig.local', 'rigscan', '--scope', 'mkdir', 'case01', 'evidence.img', 'case01/evidence.sha256', 'ssh-keygen', '-t', 'ed25519', 'chmod', '600', '~/.ssh/id_ed25519', 'cat', 'RULE.txt', 'help', 'clear'];
+  function termSetup() { STEPS = TS(); S.term.step = 0; S.term.fails = 0; }
+  function termHint(full) {
+    var st = STEPS[S.term.step]; if (!st) return 'All set.';
+    if (S.term.mode === 'pass') return 'Type a long password: at least 12 characters, best as three or four random words. Nobody else sees it.';
+    if (S.term.mode === 'edit') return 'Tap the PasswordAuthentication line to change yes to no, then tap Save.';
+    return full ? 'Type: ' + st.cmd : st.goal;
+  }
+  function setGoal() { if (!goalEl) return; var st = STEPS[S.term.step]; goalEl.textContent = st ? 'Goal ' + (S.term.step + 1) + '/' + STEPS.length + ': ' + st.goal + (S.term.fails >= 2 ? '  (Try: ' + st.cmd + ')' : '') : 'Done.'; }
+  function lsblk() {
+    out('NAME   SIZE   TYPE  MOUNTPOINTS', 'd');
+    out('sda    476G   disk', 'd'); out('|-sda1 512M   part  /boot', 'd'); out('|-sda2 475G   part  /  (your laptop: everything is on here)', 'd');
+    out('sdb    29.7G  disk  (removable: the SD card in the reader)', 'g');
+  }
+  function run(raw) {
+    var cmd = String(raw || '').trim().replace(/\s+/g, ' ');
+    if (!cmd) return;
+    out(prompt() + cmd, 'c');
+    S.term.hist.push(cmd); S.term.hi = S.term.hist.length;
+    if (cmd === 'clear') { S.term.lines = []; if (tEl) tEl.textContent = ''; return; }
+    if (cmd === 'help') { out('Each goal line says what to do next. Tab completes names; the Hint button shows the whole command.', 'd'); return; }
+    var st = STEPS[S.term.step];
+    if (!st) return;
+    if (!S.term.booted && /^lsblk/.test(cmd) && S.term.step > 0) { lsblk(); return; }
+    if (!S.term.booted && /^ls(\s|$)/.test(cmd) && S.term.step > 1) { out('rigos.img  rigos-mirror.img  download-page.txt', 'd'); return; }
+    if (!S.term.booted && /^sha256sum\s+rigos(-mirror)?\.img$/.test(cmd)) {
+      var mir = /mirror/.test(cmd); S.term.hashSeen[mir ? 'm' : 'o'] = true;
+      out((mir ? RW_IMG_BAD : RW_IMG_OK) + '  ' + (mir ? 'rigos-mirror.img' : 'rigos.img'), 'd');
+      out('download page says: ' + RW_IMG_OK, mir ? 'e' : 'g');
+      if (mir) out('The last character differs: rigos-mirror.img is NOT the official image. Do not use it.', 'e');
+      if (st.cmd === 'sha256sum rigos.img' && !mir) return advance('Hashes match: rigos.img is the real image.');
+      return;
+    }
+    if (st.flash) return flashCmd(cmd);
+    if (st.ok && st.ok.test(cmd)) {
+      if (st.cmd === 'lsblk') { lsblk(); return advance('sdb (29.7G, removable) is the SD card. sda is your laptop\'s own disk.'); }
+      if (st.cmd === 'ls') { out('rigos.img  rigos-mirror.img  download-page.txt', 'd'); return advance('Two images: one from the official page, one from a mirror site.'); }
+      if (st.cmd === 'sudo eject /dev/sdb') { out('Card ejected. You move it into the Rig and switch on.', 'g'); return boot(); }
+      if (st.pass) { S.term.mode = 'pass'; out('New password:', 'd'); inEl.type = 'password'; setGoal(); return; }
+      if (st.user) { S.term.user = cmd.split(' ').pop(); out('Adding user `' + S.term.user + '\' ... done. Use this account every day, not the admin one.', 'd'); return advance('Everyday user ' + S.term.user + ' made.'); }
+      if (st.host) { S.term.host = cmd.split(' ').pop(); return advance('The Rig is now called ' + S.term.host + '.'); }
+      if (st.edit) { return editor(); }
+      if (/restart\s+ssh/.test(cmd) && !S.term.sshEdited) { out('Nothing changed yet: edit the settings first.', 'e'); return; }
+      if (st.scope) { S.term.scope = true; return advance('Your scope is written down: lab.rig.local only.'); }
+      if (st.rule) { out(RW_RULE, 'g'); return advance('The Rule of the Rig.', true); }
+      var msgs = {
+        'sudo ufw enable': ['Firewall is active and enabled on system startup', 'The firewall now blocks anything you did not allow.'],
+        'sudo ufw logging on': ['Logging enabled', 'Blocked connections are now written to the log.'],
+        'sudo tail /var/log/ufw.log': ['[UFW BLOCK] IN=wlan0 SRC=10.0.0.66 DPT=23  (someone tried the old telnet port)', 'You can see what the firewall stopped.'],
+        'rigscan --scope scope.txt': ['scope: lab.rig.local (1 host)  -  2 open ports found  -  report saved', 'The scanner stayed inside your scope.'],
+        'mkdir case01': ['', 'A clean folder for this case.'],
+        'sha256sum evidence.img > case01/evidence.sha256': ['', 'The evidence fingerprint is saved: anyone can prove later that the image never changed.'],
+        'ssh-keygen -t ed25519': ['Generating public/private ed25519 key pair... Your identification has been saved in ~/.ssh/id_ed25519', 'A new key pair: the public half can be shared, the private half never.'],
+        'chmod 600 ~/.ssh/id_ed25519': ['', 'Now only your account can read the private key.'],
+        'sudo systemctl restart ssh': ['', 'SSH restarted: logins now need your key, not a guessable password.']
+      };
+      var key = Object.keys(msgs).filter(function (k) { return st.cmd === k; })[0];
+      if (/apt/.test(cmd)) { out('Reading package lists... Done. ' + (/upgrade/.test(cmd) ? '12 upgraded, 0 newly installed.' : '12 packages can be upgraded. Run: sudo apt upgrade'), 'd'); if (!/upgrade/.test(cmd)) { S.term.aptUpd = true; out('Now install them.', 'd'); STEPS[S.term.step] = { goal: 'Install the fixes that update found.', cmd: 'sudo apt upgrade', ok: /^sudo\s+apt\s+(upgrade|full-upgrade)(\s+-y)?$/ }; setGoal(); return; } return advance('The Rig has the latest security fixes.'); }
+      if (key) { if (msgs[key][0]) out(msgs[key][0], 'd'); return advance(msgs[key][1]); }
+      return advance('Done.');
+    }
+    /* special refusals that teach */
+    if (S.focus === 'redteam' && /^rigscan/.test(cmd) && !S.term.scope) { out('rigscan: no scope file. Refusing to scan anything you have not written down as allowed.', 'e'); return; }
+    if (/^(dd|ufw|apt|adduser|hostnamectl|nano|systemctl|eject|tail)\b/.test(cmd)) { out(cmd.split(' ')[0] + ': permission denied (this needs sudo: put sudo in front)', 'e'); fails(); return; }
+    var first = cmd.split(' ')[0];
+    if (VOCAB.indexOf(first) < 0 && first !== 'sudo') out(first + ': command not found', 'e'); else out('That is not what this step needs. ' + st.goal, 'e');
+    fails();
+  }
+  function fails() { S.term.fails++; setGoal(); }
+  function flashCmd(cmd) {
+    var m = cmd.match(/^(sudo\s+)?dd\s+(.*)$/);
+    if (!m) { out('Not yet: this step is flashing the image with dd.', 'e'); return fails(); }
+    var args = {}; m[2].split(' ').forEach(function (a) { var kv = a.split('='); if (kv.length === 2) args[kv[0]] = kv[1]; });
+    if (!m[1]) { out('dd: failed to open: permission denied (put sudo in front)', 'e'); return fails(); }
+    if (!args['if'] || !args.of) { out('dd needs if= (the image) and of= (the device).', 'e'); return fails(); }
+    if (args.of === '/dev/sda' || /^\/dev\/sda\d*$/.test(args.of)) { out('REFUSED: /dev/sda is your laptop\'s own disk. dd would wipe your whole laptop.', 'e'); miss(1, 'Wrong disk!', 'dd copies blindly onto whatever of= says. sda is the laptop; the SD card is sdb (29.7G, removable). Always check with lsblk.'); return; }
+    if (args.of !== '/dev/sdb') { out('dd: ' + args.of + ': no such device', 'e'); return fails(); }
+    if (args['if'] === 'rigos-mirror.img') { out('Flashing rigos-mirror.img ... the Rig would boot a tampered system.', 'e'); miss(1, 'Unverified image!', 'Its hash did not match the official page. A changed image can hide malware: only flash the one whose hash matches.'); return; }
+    if (args['if'] !== 'rigos.img') { out('dd: ' + args['if'] + ': no such file', 'e'); return fails(); }
+    if (!S.term.hashSeen.o) { out('Stop: check the hash first.', 'e'); return fails(); }
+    out('2048+0 records in / 2048+0 records out  8.6 GB copied', 'g');
+    S.term.flashed = 'rigos.img';
+    advance('The checked image is on the SD card, and your laptop disk was never touched.');
+  }
+  function boot() {
+    S.term.booted = true;
+    ['[ OK ] Started Rig OS', '[ OK ] Found the board: ' + F().name + ' Rig', '[ OK ] ' + F().part + ' ready', 'Welcome. First start: set up your Rig.'].forEach(function (l) { out(l, 'g'); });
+    advance('Booted from the SD card.');
+  }
+  function passEntry(pw) {
+    out('New password: ' + new Array(Math.min(pw.length, 24) + 1).join('*'), 'd');
+    var weak = pw.length < 12 || /^(password|123456|qwerty|letmein|admin)/i.test(pw) || /^(.)\1+$/.test(pw);
+    if (weak) { out('Too weak: use at least 12 characters, best three or four random words.', 'e'); fails(); return; }
+    S.term.mode = ''; inEl.type = 'text'; S.term.pass = true;
+    out('passwd: password updated successfully', 'g');
+    advance('A long password. Long beats complicated.');
+  }
+  function editor() {
+    S.term.mode = 'edit';
+    var box = h('div', '$card $rwcfg', null, main); box.setAttribute('data-act', 'editor');
+    h('div', null, 'GNU nano  /etc/ssh/sshd_config', box);
+    h('div', null, 'Port 22', box);
+    var line = btn('PasswordAuthentication yes', '', box, function () { S.term.sshCfg = !S.term.sshCfg; line.textContent = 'PasswordAuthentication ' + (S.term.sshCfg ? 'yes' : 'no'); });
+    line.setAttribute('data-act', 'cfg-pass');
+    h('div', null, 'PubkeyAuthentication yes', box);
+    var sv = btn('Save and exit', '$go', box, function () {
+      if (S.term.sshCfg) { ib.set('Still yes.', '$soft', 'Change PasswordAuthentication to no before you save: tap the line.'); return; }
+      S.term.mode = ''; S.term.sshEdited = true; if (box.parentNode) box.parentNode.removeChild(box);
+      out('[ Wrote 3 lines ]', 'd'); advance('Password logins are off: only someone with your key can log in over the network.');
+    });
+    sv.setAttribute('data-act', 'cfg-save');
+    setGoal();
+  }
+  function advance(why, last) {
+    good(); S.term.fails = 0;
+    S.term.step++;
+    setGoal();
+    if (S.term.step >= STEPS.length || last) { S.term.step = STEPS.length; return homeScreen(); }
+    ib.set('Done.', '$good', why);
+    if (inEl) inEl.focus();
+  }
+  function homeScreen() {
+    var f = F();
+    S.waiting = true;
+    var hm = h('div', '$rwhome', null, main); hm.style.borderColor = f.color; hm.style.background = '#0c1030'; hm.setAttribute('data-act', 'home');
+    var t = h('div', null, 'RIG OS  -  ' + (S.term.host || 'rig'), hm); t.style.color = f.glow; t.style.fontSize = '20px';
+    h('div', null, 'Focus: ' + f.name + ' (' + f.team + ')  -  badge ' + f.badge, hm).style.color = '#eef0fa';
+    h('div', null, 'Firewall on  -  password logins off  -  updated  -  user ' + (S.term.user || 'nova'), hm).style.color = '#8fe3a2';
+    h('div', null, 'New Rig OS app: ' + f.app, hm).style.color = f.glow;
+    hm.scrollIntoView && hm.scrollIntoView({ block: 'nearest' });
+    ib.set('Your Rig is alive.', '$good', 'You built it, wired it, checked it and set it up safely yourself.', { label: 'Finish', act: 'next', fn: function () { finish(true); } });
+  }
+  function complete(v) {
+    var parts = v.split(' '), last = parts[parts.length - 1];
+    if (!last) return v;
+    var c = VOCAB.filter(function (w) { return w.indexOf(last) === 0; });
+    if (!c.length) return v;
+    var pre = c.reduce(function (a, b) { var i = 0; while (i < a.length && a[i] === b[i]) i++; return a.slice(0, i); });
+    parts[parts.length - 1] = c.length === 1 ? pre + (/[=\/]$/.test(pre) ? '' : ' ') : pre;
+    return parts.join(' ');
+  }
+
+
+  /* ---------- the panel ---------- */
+  function say(t) { return h('div', '$b3s', t, main); }
+  function draw() {
+    main.textContent = ''; tEl = null; inEl = null; goalEl = null; stat(); var r;
+    if (S.stage === 0) {
+      say('What will your Rig be best at? Tap a part, or choose here. You can rebuild it later.');
+      var fc = h('div', '$b3f', null, main);
+      RW_ORDER.forEach(function (k) { var f = RW_FOCUS[k], b = btn('', S.focus === k ? '$sel' : '', fc, function () { chooseFocus(k); }); b.style.borderColor = f.color; b.setAttribute('data-focus', k); b.setAttribute('aria-pressed', String(S.focus === k)); h('span', null, f.name + ' (' + f.team + ')' + (opts.focus === k ? ' - your Rig now' : ''), b); h('small', null, f.blurb + ' Adds: ' + f.part + '.', b); });
+    } else if (S.stage === 1) {
+      say('Turn the board until its cut corner matches the gold post in the case. Tap the board to turn it.');
+      r = h('div', '$b3r', null, main); btn('Turn board', '$cy', r, turnBoard).setAttribute('data-act', 'rotate'); btn('Seat board', '$go', r, seat).setAttribute('data-act', 'seat');
+    } else if (S.stage === 2) say('Hold on each screw. Let go when the bar is green: snug, not forced.');
+    else if (S.stage === 3) say(!S.placed ? 'Drag your ' + pn() + ' from the tray onto the white outline.' : !S.polarity['+'] || !S.polarity['-'] ? 'Drag the battery wires to the pads marked + and -. You can solder the other pads in any order.' : 'Hold the iron on a gold pad. Let go when the bar is green: that feeds the solder.');
+    else if (S.stage === 4) { say('Drag each plug to its place. Ribbon: the red stripe goes on the side with the white dot (tap the ribbon to turn it over).'); say('Your ' + pn() + ' and the antenna each need the right port.'); }
+    else if (S.stage === 5) {
+      if (S.fault === 'replace') say('Drag the new capacitor with the right value onto the empty spot. The old one says ' + S.caps[bad].v + '.');
+      else {
+        r = h('div', '$b3r', null, main); btn('Multimeter', S.tool === 'meter' ? '$sel' : '', r, function () { setTool('meter'); }).setAttribute('data-act', 'tool-meter'); btn('Hot air', S.tool === 'air' ? '$sel' : '', r, function () { setTool('air'); }).setAttribute('data-act', 'tool-air');
+        say(S.fault === 'find' ? 'Before first power, test the three capacitors. One of them is dead. Find it, then take it off with hot air.' : 'Measure all three once more. If nothing beeps, power on.');
+        h('div', '$b3q', S.tool === 'meter' ? 'Tap a capacitor to measure it.' : 'Hold on the dead capacitor. Let go when the bar is green.', main);
+        r = h('div', '$b3r', null, main); btn('Power on', '$go', r, powerOn).setAttribute('data-act', 'power');
+      }
+    } else if (S.stage === 6) { if (!S.lid) { say('Everything works. Put the lid on, with its keyboard and screen.'); r = h('div', '$b3r', null, main); btn('Put the lid on', '$go', r, putLid).setAttribute('data-act', 'lid'); } else say('Hold on the two case screws. Let go when the bar is green.'); }
+    else if (S.stage === 7) {
+      goalEl = h('div', '$rwgoal', '', main); goalEl.style.fontSize = '17px';
+      var pg = h('div', '$b3q', 'Download page: rigos.img  SHA-256 ' + RW_IMG_OK, main); pg.style.overflowWrap = 'anywhere';
+      tEl = h('div', '$rwterm $sc', null, main); tEl.setAttribute('data-act', 'term'); tEl.style.cssText = 'flex:1 1 90px;min-height:90px;max-height:none';
+      S.term.lines.forEach(function (l) { h('div', l.c ? '$' + l.c : null, l.t, tEl); });
+      if (!S.term.lines.length) out('Your laptop, with the SD card in its reader. Type help if you get stuck.', 'd');
+      var row7 = h('div', '$rwin', null, main);
+      inEl = h('input', null, null, row7); inEl.setAttribute('data-act', 'cmd'); inEl.setAttribute('aria-label', 'Type a command'); inEl.autocomplete = 'off'; inEl.autocapitalize = 'off'; inEl.spellcheck = false; inEl.setAttribute('autocorrect', 'off'); inEl.type = S.term.mode === 'pass' ? 'password' : 'text';
+      btn('Tab', '', row7, function () { inEl.value = complete(inEl.value); inEl.focus(); }).setAttribute('data-act', 'tab'); btn('Enter', '$go', row7, submit).setAttribute('data-act', 'enter');
+      inEl.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { e.preventDefault(); submit(); } else if (e.key === 'Tab') { e.preventDefault(); inEl.value = complete(inEl.value); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); if (S.term.hi > 0) { S.term.hi--; inEl.value = S.term.hist[S.term.hi] || ''; } } else if (e.key === 'ArrowDown') { e.preventDefault(); if (S.term.hi < S.term.hist.length) { S.term.hi++; inEl.value = S.term.hist[S.term.hi] || ''; } }
+      });
+      setGoal(); tEl.scrollTop = tEl.scrollHeight;
+    }
+  }
+  function submit() {
+    if (!live() || !inEl) return; var v = inEl.value; inEl.value = '';
+    if (S.term.mode === 'pass') return passEntry(v);
+    if (S.term.mode === 'edit') { ib.set('Editor open.', '$soft', 'Change the setting and Save first.'); return; }
+    run(v);
+  }
+  function chooseFocus(k) {
+    if (!live() || S.stage !== 0) return; S.focus = k; sfx('correct'); var f = F(); draw();
+    ib.set(f.name + ' Rig.', '$good', 'It gets a ' + pn() + '.', { label: 'Start building', act: 'next', fn: function () { S.stage = 1; setup(); draw(); quiet(); } });
+  }
+  function finish(win) {
+    if (S.over) return; S.over = true; stopHolds(); var f = S.focus ? F() : null;
+    var res = sh.finish(win, { stars: win ? starsFrom(S.mistakes, sh.hints, true) : 0, correct: S.right, wrong: S.mistakes, best: S.best, embedWin: 'RIG BUILT', embedLose: 'NOT FINISHED',
+      line: (f ? f.name + ' Rig' : 'Rig') + '  -  steps done: ' + (win ? 8 : S.stage) + ' of 8  -  mistakes: ' + S.mistakes,
+      why: win ? 'Seated, screwed, soldered, wired, repaired, then set up safely: a checked image, a long password, a firewall, updates and no password logins.' : 'Building hardware is about patience: check, then act. Try again; everything you did right still counts in your head.' });
+    if (res) res.focus = S.focus;
+  }
+
+  /* ---------- keys: arrows choose, Space uses (hold it for screws and solder), Enter presses the yellow button ---------- */
+  function onBtn() { var a = document.activeElement, n = S.waiting && ib.el.querySelector('[data-act]'); if (n && !(a && ib.el.contains(a))) return n; return a && a.tagName === 'BUTTON' && sh.ov.contains(a) ? a : null; }
+  function pickKey(d) { if (!B || !live()) return; B.key(d); var id = B.keyId(); if (id) ib.set((B.sel ? 'Place: ' : 'Chosen: ') + nameOf(id), '$soft', B.sel ? 'Space puts it there.' : 'Space uses it.'); }
+  var K = { ArrowRight: function () { pickKey(1); }, ArrowDown: function () { pickKey(1); }, ArrowLeft: function () { pickKey(-1); }, ArrowUp: function () { pickKey(-1); },
+    ' ': function (e) { if (e.repeat) return; var b = onBtn(); if (b) return b.click(); if (B && live()) B.keyDown(); }, Enter: function (e) { if (e.repeat) return; var b = onBtn() || ib.el.querySelector('[data-act]'); if (b) b.click(); } };
+  [1, 2, 3, 4].forEach(function (n) { K[n] = function () { chooseFocus(RW_ORDER[n - 1]); }; }); sh.key(K);
+  R.on(window, 'keyup', function (e) { if (e.key === ' ' && B) B.keyUp(); });
+  function letGo() { if (!S.holding && !S.heating) return; S.holding = false; S.heating = false; S.hot = null; S.temp = 0; if (B) B.release(); } R.on(window, 'blur', letGo); R.on(document, 'visibilitychange', function () { if (document.hidden) letGo(); });
+
+  sh.debug({
+    state: function () { return { d3: true, stage: S.stage, focus: S.focus, lives: sh.hearts.n, mistakes: S.mistakes, over: S.over, waiting: S.waiting, rot: S.turn % 4, torque: S.torque, temp: S.temp, cur: S.cur, jid: S.jid, placed: S.placed, step: S.term.step, steps: STEPS.length, mode: S.term.mode, booted: S.term.booted, lid: S.lid, fault: S.fault, tool: S.tool, flip: S.flip, power: S.power, done: S.done, ready: !!(B && begun), sel: B && B.sel, seated: S.seated }; },
+    windows: function () { return { tq: TQ, ht: HT }; }, cables: function () { return S.cables.map(function (c) { return { obj: c.obj, kind: c.kind, pin1: c.pin1, right: c.right, done: c.done }; }); },
+    bad: function () { return bad; }, need: function () { return S.caps[bad].v; }, spares: function () { return S.spares; }, items: function () { return items().map(function (i) { return i.id; }); }, where: function (id) { return B && B.where(id); }, info: function () { return B && B.info(); }, lose: function () { lost(); },
+    steps: function () { return STEPS.map(function (s) { return s.cmd; }); }, joints: function () { return S.joints.map(function (j) { return { id: j.id, pad: j.pad || '', done: j.done }; }); }, lines: function () { return S.term.lines.map(function (l) { return l.t; }); }
+  });
+
+  function toClassic() { if (sh.destroyed || S.over) return; S.over = true; var o = {}; for (var k in opts) o[k] = opts[k]; if (S.focus) o.focus = S.focus; sh.destroy(true); classic(o); }
+  function lost() { if (S.over || sh.destroyed) return; if (!begun) return toClassic(); S.waiting = true; stopHolds(); ib.set('The 3D picture stopped on this device.', '$bad', 'You can build the same Rig on the classic bench. It starts again from the first step.', { label: 'Open the classic bench', act: 'classic', fn: toClassic }); }
+  function begin() { if (!sh.started || begun || sh.destroyed) return; if (ready < 0) return toClassic(); if (!ready) return;
+    try { B = window.NSRig3D(canvas, { still: reduced() || !!(window.NS_POLISH && NS_POLISH.still && NS_POLISH.still()), FOCUS: RW_FOCUS }); } catch (e) { B = null; return toClassic(); }
+    B.on = { tap: onTap, down: onDown, up: onUp, drop: onDrop, lost: lost }; begun = true; if (wait.parentNode) wait.parentNode.removeChild(wait); draw(); quiet(); lw = 0; }
+  loadEngine(function (ok) { if (sh.destroyed) return; ready = ok ? 1 : -1; begin(); });
+  var cover = sh.intro('Rig Workshop', [
+    'Build your own Rig by hand on a real bench: seat the board, drive the screws, solder, connect the cables, find the dead part and replace it.',
+    'Then set up its operating system by typing the commands yourself.',
+    'Each mistake costs a heart and tells you why (' + lives + ' hearts). Drag an empty spot to look around, pinch to zoom. Keys: arrows choose, Space uses.'
+  ], begin);
+  var cb2 = btn('Use the simple 2D bench', '', cover, toClassic); cb2.setAttribute('data-act', 'classic');
+  stat();
+}
+
+  window.NSGames = window.NSGames || {};
+  if (window.NSGames.rigworkshop) { window.NSRigClassic = window.NSGames.rigworkshop; window.NSGames.rigworkshop = Object.assign({}, window.NSRigClassic, { start: start }); }
+})();

@@ -1163,7 +1163,7 @@ function frame(now){
     if(on)text(msg,px(cx),py,ps,'#ffe66d','center',true);
     if(curOn){ctx.fillStyle='#5fe0c8';ctx.fillRect(px(cx+mw/2+ps*.18),px(py-ps*.3),Math.max(2,px(ps*.36)),px(ps*.62))}
     if(DESK)text('or press Enter',px(cx),px(py+ps*.95),ps*.55,'rgba(215,232,255,.85)','center',true)}
-  text('Demo v0.3',Wd-ir-8*D,Hd-ib-7*D,Math.max(11,Math.min(H*.035,15))*D,'rgba(200,215,255,.7)','right',false);
+  text('v1.0',Wd-ir-8*D,Hd-ib-7*D,Math.max(11,Math.min(H*.035,15))*D,'rgba(200,215,255,.7)','right',false);
   // ---- boot ----
   if(state==='boot'){const b=(now-bootT)/1000,P=Math.min(1,b/.3),wy=px(Hd*P);
     ctx.fillStyle='#04060f';ctx.fillRect(0,0,Wd,wy);ctx.fillStyle='rgba(95,224,200,.9)';ctx.fillRect(0,wy-D,Wd,Math.max(2,2*D));ctx.globalAlpha=.25;ctx.fillRect(0,wy-6*D,Wd,5*D);ctx.globalAlpha=1;
@@ -3140,7 +3140,7 @@ window.NS_CHAPTERS_T1 = [
         "d": 1,
         "ch": "s",
         "name": "Parcel Desk",
-        "addr": "0455 555 201",
+        "addr": "0491 570 006",
         "lines": [
          "Your parcel is held at the depot.",
          [
@@ -14192,7 +14192,7 @@ window.NS_MALWARE = {"virus": {"size": 64, "idle": ["data:image/png;base64,iVBOR
       flag: 'addr', why: 'Look closely: "rn" side by side imitates an "m". It says rnarlinparcel, not marlinparcel.',
       alt: { req: 'Couriers do not ask you to pay by card through an emailed link.' } },
 
-    { id: 'f-parcel-link', t: 'F', d: 2, ch: 's', name: 'Marlin Parcel', addr: '0480 555 112',
+    { id: 'f-parcel-link', t: 'F', d: 2, ch: 's', name: 'Marlin Parcel', addr: '0491 570 156',
       lines: ['We missed you today. Choose a new delivery time:'],
       link: { text: 'marlinparcel.example/redeliver', goes: 'redeliver-now.example/m7' },
       flag: 'link', why: 'The text says marlinparcel.example, but the link really opens redeliver-now.example.',
@@ -14222,7 +14222,7 @@ window.NS_MALWARE = {"virus": {"size": 64, "idle": ["data:image/png;base64,iVBOR
       alt: { req: 'Opening an attached file to see a notice is what an attacker wants.' } },
 
     { id: 'f-tech-virus', t: 'F', d: 1, ch: 'e', name: 'PC Alert Centre', addr: 'support@netsafe-helpdesk.example', subj: 'VIRUS FOUND on your computer',
-      lines: [['WARNING: 7 viruses detected on your PC!', 'urgent'], ['Call 1800 555 0142 now so we can connect to your computer.', 'req']],
+      lines: [['WARNING: 7 viruses detected on your PC!', 'urgent'], ['Call 1800 160 401 now so we can connect to your computer.', 'req']],
       flag: 'req', why: 'Real security software never tells you to phone a stranger and let them control your computer.',
       alt: { urgent: 'Alarming warnings are meant to scare you into acting fast.' } },
 
@@ -14237,7 +14237,7 @@ window.NS_MALWARE = {"virus": {"size": 64, "idle": ["data:image/png;base64,iVBOR
       flag: 'link', why: 'You did not ask for a reset, and the link shows docshare.example but opens docshare-accounts.example.',
       alt: { addr: 'The address is docshare-accounts.example, not docshare.example.', urgent: 'Deleting your files in an hour is an empty threat meant to rush you.' } },
 
-    { id: 'f-bank-code', t: 'F', d: 1, ch: 's', name: 'Harbour Trust', addr: '0477 555 090',
+    { id: 'f-bank-code', t: 'F', d: 1, ch: 's', name: 'Harbour Trust', addr: '0491 570 157',
       lines: [['Alert: new login to your account from another country.', 'urgent'], ['Reply with the 6-digit code we just sent you to block it.', 'req']],
       flag: 'req', why: 'That code is the key to your account. Banks never ask you to read it back. Only a thief would.',
       alt: { urgent: 'Scary alerts make people reply without thinking.', addr: 'A real bank alert does not come from a random mobile number.' } },
@@ -14248,13 +14248,13 @@ window.NS_MALWARE = {"virus": {"size": 64, "idle": ["data:image/png;base64,iVBOR
       flag: 'attach', why: 'A macro file (.xlsm) that asks you to "Enable macros" is a classic way to run malware.',
       alt: { req: 'No real spreadsheet needs "Enable macros" to show numbers. That click runs hidden code.', addr: 'reyesmarine-hr.example is not the real company address (reyesmarine.example).' } },
 
-    { id: 'f-qr-parking', t: 'F', d: 1, ch: 's', name: 'Port Haven Parking', addr: '0412 555 078',
+    { id: 'f-qr-parking', t: 'F', d: 1, ch: 's', name: 'Port Haven Parking', addr: '0491 570 158',
       lines: [['Parking fine: $85. Pay within 2 hours or it becomes $250.', 'urgent']],
       link: { text: 'Scan the QR code to pay', qr: true },
       flag: 'link', why: 'A QR code hides where it leads. Real fines come by post or from a council site you type in yourself.',
       alt: { urgent: 'A two-hour countdown on a fine is a fake deadline.' } },
 
-    { id: 'f-mum-number', t: 'F', d: 2, ch: 's', name: 'Mum', addr: '+61 400 555 019 (new number)',
+    { id: 'f-mum-number', t: 'F', d: 2, ch: 's', name: 'Mum', addr: '+61 491 575 789 (new number)',
       lines: ['Hi love, my phone broke. This is my new number.', ['Can you pay a bill for me? I will pay you back.', 'req'], ['Do not call, just text.', 'secret']],
       flag: 'req', why: 'Scammers copy this "new number" trick. Call Mum on her old number before you send anything.',
       alt: { secret: 'Do not call, just text: scammers avoid voices so you cannot check.', addr: 'An unknown number claiming to be someone you know needs checking.' } },
@@ -14274,7 +14274,7 @@ window.NS_MALWARE = {"virus": {"size": 64, "idle": ["data:image/png;base64,iVBOR
       flag: 'req', why: 'Nobody legitimate needs your password. Real IT staff can fix things without it.',
       alt: { secret: 'Asking for secrecy stops you checking with the real IT team.', addr: 'The address adds "-support", so it is not porthavenacademy.example.' } },
 
-    { id: 'f-friend-secret', t: 'F', d: 2, ch: 's', name: 'Tia (new number)', addr: '0498 555 266',
+    { id: 'f-friend-secret', t: 'F', d: 2, ch: 's', name: 'Tia (new number)', addr: '0491 570 159',
       lines: ['Hey it is Tia! I lost my phone.', ['I need $200 for a fine. Send it to this account.', 'req'], ['Do not tell Mum, I am so embarrassed.', 'secret']],
       flag: 'secret', why: 'Scammers ask for secrecy so you will not check with someone who could expose the lie.',
       alt: { req: 'Sending money to an account you were just given, with no way to check, is risky.', addr: 'A new number claiming to be a friend needs checking first.' } },
@@ -14285,7 +14285,7 @@ window.NS_MALWARE = {"virus": {"size": 64, "idle": ["data:image/png;base64,iVBOR
       flag: 'attach', why: 'The file ends in .exe, so it is a program, not a PDF. Opening it can install malware.',
       alt: { addr: '"rn" imitates an "m": gullrnobile, not gullmobile.', greet: 'Dear valued customer: a real bill uses your name.', urgent: 'A late-fee threat is there to rush you.' } },
 
-    { id: 'f-sim-off', t: 'F', d: 2, ch: 's', name: 'Gull Mobile', addr: '0470 555 044',
+    { id: 'f-sim-off', t: 'F', d: 2, ch: 's', name: 'Gull Mobile', addr: '0491 570 110',
       lines: [['Your SIM will be switched off in 1 hour.', 'urgent'], ['Reply YES and we will keep your number.', 'req']],
       flag: 'urgent', why: 'A one-hour countdown is meant to rush you. Check your account in the Gull Mobile app instead.',
       alt: { addr: 'A random mobile number is not the carrier.' } },
@@ -18540,7 +18540,7 @@ function Shell(opts, cfg) {
       return result;
     }
     window.NSAudio&&(win&&NSAudio.sfx('malware_dissolve'),setTimeout(function () { window.NSAudio&&NSAudio.jingle(win ? 'victory' : 'defeat'); }, win ? 450 : 0));
-    h('div', '$endt ' + (win ? '$win' : '$lose'), win ? 'MALWARE REMOVED' : 'IT GOT AWAY', end);
+    h('div', '$endt ' + (win ? '$win' : '$lose'), win ? (/^rig(workshop|build)$/.test(NAME) ? 'RIG BUILT' : 'WELL DONE') : 'NOT FINISHED YET', end);
     var row = h('div', '$row', null, end);
     if (mal.sprite && mal.sprite.width) {
       var cv = h('canvas', '$sprs', null, row);
@@ -19738,7 +19738,7 @@ function Shell(opts, cfg) {
       return result;
     }
     window.NSAudio&&(win&&NSAudio.sfx('malware_dissolve'),setTimeout(function () { window.NSAudio&&NSAudio.jingle(win ? 'victory' : 'defeat'); }, win ? 450 : 0));
-    h('div', '$endt ' + (win ? '$win' : '$lose'), win ? 'MALWARE REMOVED' : 'IT GOT AWAY', end);
+    h('div', '$endt ' + (win ? '$win' : '$lose'), win ? (/^rig(workshop|build)$/.test(NAME) ? 'RIG BUILT' : 'WELL DONE') : 'NOT FINISHED YET', end);
     var row = h('div', '$row', null, end);
     if (mal.sprite && mal.sprite.width) {
       var cv = h('canvas', '$sprs', null, row);
@@ -20395,7 +20395,7 @@ function Shell(opts, cfg) {
       return result;
     }
     window.NSAudio&&(win&&NSAudio.sfx('malware_dissolve'),setTimeout(function () { window.NSAudio&&NSAudio.jingle(win ? 'victory' : 'defeat'); }, win ? 450 : 0));
-    h('div', '$endt ' + (win ? '$win' : '$lose'), win ? 'MALWARE REMOVED' : 'IT GOT AWAY', end);
+    h('div', '$endt ' + (win ? '$win' : '$lose'), win ? (/^rig(workshop|build)$/.test(NAME) ? 'RIG BUILT' : 'WELL DONE') : 'NOT FINISHED YET', end);
     var row = h('div', '$row', null, end);
     if (mal.sprite && mal.sprite.width) {
       var cv = h('canvas', '$sprs', null, row);
@@ -20463,10 +20463,10 @@ function Shell(opts, cfg) {
         choices: [{ t: "Great, I'll pop in today.", end: 'ok' }, { t: 'Thanks, see you soon!', end: 'ok' }] } }
     },
     {
-      id: 'tech', who: 'Windows Support', number: '+1 202 555 0118', idNote: 'Caller ID shows: Windows Support', legit: false, after: AFTER_ANY,
+      id: 'tech', who: 'PC Support Centre', number: '+1 202 555 0118', idNote: 'Caller ID shows: PC Support Centre', legit: false, after: AFTER_ANY,
       lesson: 'Tech companies do not phone you about viruses. Never give a stranger remote access or pay with gift cards.',
       nodes: {
-        start: { say: [L("Hello! I'm calling from Windows Support."),
+        start: { say: [L("Hello! I'm calling from PC Support Centre."),
           F('Our system shows a virus on your computer, and you did not call us.', 'unsolicited', 'Real tech companies do not phone you about viruses out of the blue.'),
           L('I can fix it for you right now.')],
           choices: [{ t: 'Really? What should I do?', go: 'remote' }, { t: 'I did not ask for this. Goodbye.', end: 'hang' }] },
@@ -20492,7 +20492,7 @@ function Shell(opts, cfg) {
       }
     },
     {
-      id: 'bank2', who: 'Sunrise Bank', number: '1300 555 0100', idNote: 'Caller ID matches the number on your card', legit: true, verifyOk: true, after: AFTER_BANK,
+      id: 'bank2', who: 'Sunrise Bank', number: '1800 975 707', idNote: 'Caller ID matches the number on your card', legit: true, verifyOk: true, after: AFTER_BANK,
       hangWhy: 'Good habit. Even when a number matches, calling back on the number on your card is always safe.',
       okWhy: 'This caller asked for nothing secret and told you how to verify. Matching caller ID alone is not proof, but the behaviour was right.',
       nodes: {
@@ -21053,7 +21053,7 @@ function Shell(opts, cfg) {
       return result;
     }
     window.NSAudio&&(win&&NSAudio.sfx('malware_dissolve'),setTimeout(function () { window.NSAudio&&NSAudio.jingle(win ? 'victory' : 'defeat'); }, win ? 450 : 0));
-    h('div', '$endt ' + (win ? '$win' : '$lose'), win ? 'MALWARE REMOVED' : 'IT GOT AWAY', end);
+    h('div', '$endt ' + (win ? '$win' : '$lose'), win ? (/^rig(workshop|build)$/.test(NAME) ? 'RIG BUILT' : 'WELL DONE') : 'NOT FINISHED YET', end);
     var row = h('div', '$row', null, end);
     if (mal.sprite && mal.sprite.width) {
       var cv = h('canvas', '$sprs', null, row);
@@ -21689,7 +21689,7 @@ function Shell(opts, cfg) {
       return result;
     }
     window.NSAudio&&(win&&NSAudio.sfx('malware_dissolve'),setTimeout(function () { window.NSAudio&&NSAudio.jingle(win ? 'victory' : 'defeat'); }, win ? 450 : 0));
-    h('div', '$endt ' + (win ? '$win' : '$lose'), win ? 'MALWARE REMOVED' : 'IT GOT AWAY', end);
+    h('div', '$endt ' + (win ? '$win' : '$lose'), win ? (/^rig(workshop|build)$/.test(NAME) ? 'RIG BUILT' : 'WELL DONE') : 'NOT FINISHED YET', end);
     var row = h('div', '$row', null, end);
     if (mal.sprite && mal.sprite.width) {
       var cv = h('canvas', '$sprs', null, row);
@@ -22249,7 +22249,7 @@ function Shell(opts, cfg) {
       return result;
     }
     window.NSAudio&&(win&&NSAudio.sfx('malware_dissolve'),setTimeout(function () { window.NSAudio&&NSAudio.jingle(win ? 'victory' : 'defeat'); }, win ? 450 : 0));
-    h('div', '$endt ' + (win ? '$win' : '$lose'), win ? 'MALWARE REMOVED' : 'IT GOT AWAY', end);
+    h('div', '$endt ' + (win ? '$win' : '$lose'), win ? (/^rig(workshop|build)$/.test(NAME) ? 'RIG BUILT' : 'WELL DONE') : 'NOT FINISHED YET', end);
     var row = h('div', '$row', null, end);
     if (mal.sprite && mal.sprite.width) {
       var cv = h('canvas', '$sprs', null, row);
@@ -28057,7 +28057,7 @@ function drawTab(){
   if(tab==='games'){add('p','Practise any battle. Out in the world, each malware picks one of its games at random.','soft');const w=add('div',null,'grid');
     const list=Object.keys(GAMES).map(n=>[n,GAMES[n],null,null]).concat(Object.keys(PGAMES).map(n=>[n,PGAMES[n][0],PGAMES[n][1],PGAMES[n][2]]));
     list.forEach(g=>{const n=g[0],c=el('div',null,'item'),ok=!!gameApi(n);c.appendChild(el('b',g[1]));const kinds=MALWARE.filter(m=>(FITS[m[0]]||[]).includes(n)).map(m=>m[1]);c.appendChild(el('span',!ok?'Not loaded':g[2]?'Story game: '+g[3]:'Used by: '+kinds.join(', ')));
-      if(ok){const b=el('button','Play');b.addEventListener('click',()=>{const m=g[2]?MALWARE.find(x=>x[0]===g[2]):pickOf(MALWARE.filter(x=>(FITS[x[0]]||[]).includes(n)));menuOpen=false;menu.hidden=true;AU('sfx','menu_close');hunt(m[0],m[1],'Practice network',allQ(),r=>{save();say(r.win?'Practice win: '+(r.stars||0)+' stars':'Practice: it got away')},n)});c.appendChild(b)}w.appendChild(c)})}
+      if(ok){const b=el('button','Play');b.addEventListener('click',()=>{const m=g[2]?MALWARE.find(x=>x[0]===g[2]):pickOf(MALWARE.filter(x=>(FITS[x[0]]||[]).includes(n)));menuOpen=false;menu.hidden=true;AU('sfx','menu_close');hunt(m[0],m[1],'Practice network',allQ(),r=>{save();say(r.win?'Practice win: '+(r.stars||0)+' stars':'Practice: not this time')},n)});c.appendChild(b)}w.appendChild(c)})}
   if(tab==='settings'){const opt=(label,val,fn)=>{const r=add('div',null,'srow');r.appendChild(el('span',label));const b=el('button',val);b.addEventListener('click',fn);r.appendChild(b)};
     opt('Text speed',st.fast?'Fast':'Normal',()=>{st.fast=st.fast?0:1;save();drawTab()});
     opt('World motion',st.motion?'On':'Off',()=>{st.motion=st.motion?0:1;save();drawTab()});
@@ -28343,7 +28343,7 @@ function runChallenge(n,oi,fresh,npc){const ch=chOf(n),step=FLOW[n][oi],G=ch.cha
       const gd=G.games[step.games[p]],btw=step.between&&step.between[p],go=()=>speak('Bit',[gd.intro||'Here we go.'],()=>launchGame(n,gd,r=>{
         if(r.win){p++;st.cnt[pk]=p;addXP(15+5*(r.stars||0));if(r.evidenceLost&&step.evid)st.flags['evid_lost_'+n]=1;if(p>=step.games.length&&st.flags['evid_lost_'+n]&&step.evid)return runList(n,[step.evid],{},next);next()}
         else if(step.lose)runList(n,[step.lose],{});
-        else speak('Bit',[G.failNote||'It got away. Try again when you are ready.'])}));if(btw)runList(n,[btw],{},go);else go()};next()};
+        else speak('Bit',[G.failNote||'Not this time. Try again when you are ready.'])}));if(btw)runList(n,[btw],{},go);else go()};next()};
   const pre=()=>{const k='pre'+n+'_'+oi;if(!(step.pre||[]).length||st.cnt[k])return play();st.cnt[k]=1;runList(n,step.pre,{},play)};
   if(fresh)return pre();
   const gd=G.games[step.games[Math.min(st.cnt[pk]||0,step.games.length-1)]];

@@ -3259,7 +3259,7 @@ NS_T2.chapters = [
         "d": 1,
         "ch": "s",
         "name": "Crossway Free Wi-Fi",
-        "addr": "0455 555 310",
+        "addr": "0491 570 313",
         "lines": [
          "Welcome to Crossway_Free. Get one free hour.",
          [
@@ -3312,7 +3312,7 @@ NS_T2.chapters = [
         "d": 2,
         "ch": "s",
         "name": "Crossway Post",
-        "addr": "0455 555 077",
+        "addr": "0491 570 737",
         "lines": [
          "Your parcel is held at the depot.",
          "Log in to the tracker to release it."
@@ -8392,7 +8392,7 @@ NS_T2.chapters = [
         "d": 1,
         "ch": "s",
         "name": "Bounty Desk",
-        "addr": "0455 555 912",
+        "addr": "0491 571 266",
         "lines": [
          "You won a bug bounty payout of 900!",
          [
@@ -26974,8 +26974,9 @@ function Shell(opts, cfg) {
     }
     sfx(win ? 'malware_dissolve' : 'wrong');
     R.later(function () { jingle(win ? 'victory' : 'defeat'); }, win ? 450 : 0);
-    h('div', '$endt ' + (win ? '$win' : '$lose'), win ? 'MALWARE REMOVED' : 'IT GOT AWAY', end);
+    h('div', '$endt ' + (win ? '$win' : '$lose'), win ? (/^rig(workshop|build)$/.test(NAME) ? 'RIG BUILT' : 'WELL DONE') : 'NOT FINISHED YET', end);
     var row = h('div', '$row', null, end);
+    if (/^rig/.test(NAME)) row.style.display = 'none';
     var sp = spriteEl(mal, '$sprs', 64);
     row.appendChild(sp);
     if (sp.mal && win) sp.mal.die();
@@ -27825,8 +27826,9 @@ function Shell(opts, cfg) {
     }
     sfx(win ? 'malware_dissolve' : 'wrong');
     R.later(function () { jingle(win ? 'victory' : 'defeat'); }, win ? 450 : 0);
-    h('div', '$endt ' + (win ? '$win' : '$lose'), win ? 'MALWARE REMOVED' : 'IT GOT AWAY', end);
+    h('div', '$endt ' + (win ? '$win' : '$lose'), win ? (/^rig(workshop|build)$/.test(NAME) ? 'RIG BUILT' : 'WELL DONE') : 'NOT FINISHED YET', end);
     var row = h('div', '$row', null, end);
+    if (/^rig/.test(NAME)) row.style.display = 'none';
     var sp = spriteEl(mal, '$sprs', 64);
     row.appendChild(sp);
     if (sp.mal && win) sp.mal.die();
@@ -28823,8 +28825,9 @@ function Shell(opts, cfg) {
     }
     sfx(win ? 'malware_dissolve' : 'wrong');
     R.later(function () { jingle(win ? 'victory' : 'defeat'); }, win ? 450 : 0);
-    h('div', '$endt ' + (win ? '$win' : '$lose'), win ? 'MALWARE REMOVED' : 'IT GOT AWAY', end);
+    h('div', '$endt ' + (win ? '$win' : '$lose'), win ? (/^rig(workshop|build)$/.test(NAME) ? 'RIG BUILT' : 'WELL DONE') : 'NOT FINISHED YET', end);
     var row = h('div', '$row', null, end);
+    if (/^rig/.test(NAME)) row.style.display = 'none';
     var sp = spriteEl(mal, '$sprs', 64);
     row.appendChild(sp);
     if (sp.mal && win) sp.mal.die();
@@ -29914,8 +29917,9 @@ function Shell(opts, cfg) {
     }
     sfx(win ? 'malware_dissolve' : 'wrong');
     R.later(function () { jingle(win ? 'victory' : 'defeat'); }, win ? 450 : 0);
-    h('div', '$endt ' + (win ? '$win' : '$lose'), win ? 'MALWARE REMOVED' : 'IT GOT AWAY', end);
+    h('div', '$endt ' + (win ? '$win' : '$lose'), win ? (/^rig(workshop|build)$/.test(NAME) ? 'RIG BUILT' : 'WELL DONE') : 'NOT FINISHED YET', end);
     var row = h('div', '$row', null, end);
+    if (/^rig/.test(NAME)) row.style.display = 'none';
     var sp = spriteEl(mal, '$sprs', 64);
     row.appendChild(sp);
     if (sp.mal && win) sp.mal.die();
@@ -30894,8 +30898,9 @@ function Shell(opts, cfg) {
     }
     sfx(win ? 'malware_dissolve' : 'wrong');
     R.later(function () { jingle(win ? 'victory' : 'defeat'); }, win ? 450 : 0);
-    h('div', '$endt ' + (win ? '$win' : '$lose'), win ? 'MALWARE REMOVED' : 'IT GOT AWAY', end);
+    h('div', '$endt ' + (win ? '$win' : '$lose'), win ? (/^rig(workshop|build)$/.test(NAME) ? 'RIG BUILT' : 'WELL DONE') : 'NOT FINISHED YET', end);
     var row = h('div', '$row', null, end);
+    if (/^rig/.test(NAME)) row.style.display = 'none';
     var sp = spriteEl(mal, '$sprs', 64);
     row.appendChild(sp);
     if (sp.mal && win) sp.mal.die();
@@ -31756,8 +31761,9 @@ function Shell(opts, cfg) {
     }
     sfx(win ? 'malware_dissolve' : 'wrong');
     R.later(function () { jingle(win ? 'victory' : 'defeat'); }, win ? 450 : 0);
-    h('div', '$endt ' + (win ? '$win' : '$lose'), win ? 'MALWARE REMOVED' : 'IT GOT AWAY', end);
+    h('div', '$endt ' + (win ? '$win' : '$lose'), win ? (/^rig(workshop|build)$/.test(NAME) ? 'RIG BUILT' : 'WELL DONE') : 'NOT FINISHED YET', end);
     var row = h('div', '$row', null, end);
+    if (/^rig/.test(NAME)) row.style.display = 'none';
     var sp = spriteEl(mal, '$sprs', 64);
     row.appendChild(sp);
     if (sp.mal && win) sp.mal.die();
@@ -32858,8 +32864,9 @@ function Shell(opts, cfg) {
     }
     sfx(win ? 'malware_dissolve' : 'wrong');
     R.later(function () { jingle(win ? 'victory' : 'defeat'); }, win ? 450 : 0);
-    h('div', '$endt ' + (win ? '$win' : '$lose'), win ? 'MALWARE REMOVED' : 'IT GOT AWAY', end);
+    h('div', '$endt ' + (win ? '$win' : '$lose'), win ? (/^rig(workshop|build)$/.test(NAME) ? 'RIG BUILT' : 'WELL DONE') : 'NOT FINISHED YET', end);
     var row = h('div', '$row', null, end);
+    if (/^rig/.test(NAME)) row.style.display = 'none';
     var sp = spriteEl(mal, '$sprs', 64);
     row.appendChild(sp);
     if (sp.mal && win) sp.mal.die();
@@ -33832,8 +33839,9 @@ function Shell(opts, cfg) {
     }
     sfx(win ? 'malware_dissolve' : 'wrong');
     R.later(function () { jingle(win ? 'victory' : 'defeat'); }, win ? 450 : 0);
-    h('div', '$endt ' + (win ? '$win' : '$lose'), win ? 'MALWARE REMOVED' : 'IT GOT AWAY', end);
+    h('div', '$endt ' + (win ? '$win' : '$lose'), win ? (/^rig(workshop|build)$/.test(NAME) ? 'RIG BUILT' : 'WELL DONE') : 'NOT FINISHED YET', end);
     var row = h('div', '$row', null, end);
+    if (/^rig/.test(NAME)) row.style.display = 'none';
     var sp = spriteEl(mal, '$sprs', 64);
     row.appendChild(sp);
     if (sp.mal && win) sp.mal.die();
@@ -34937,8 +34945,9 @@ function Shell(opts, cfg) {
     }
     sfx(win ? 'malware_dissolve' : 'wrong');
     R.later(function () { jingle(win ? 'victory' : 'defeat'); }, win ? 450 : 0);
-    h('div', '$endt ' + (win ? '$win' : '$lose'), win ? 'MALWARE REMOVED' : 'IT GOT AWAY', end);
+    h('div', '$endt ' + (win ? '$win' : '$lose'), win ? (/^rig(workshop|build)$/.test(NAME) ? 'RIG BUILT' : 'WELL DONE') : 'NOT FINISHED YET', end);
     var row = h('div', '$row', null, end);
+    if (/^rig/.test(NAME)) row.style.display = 'none';
     var sp = spriteEl(mal, '$sprs', 64);
     row.appendChild(sp);
     if (sp.mal && win) sp.mal.die();
@@ -35952,8 +35961,9 @@ function Shell(opts, cfg) {
     }
     sfx(win ? 'malware_dissolve' : 'wrong');
     R.later(function () { jingle(win ? 'victory' : 'defeat'); }, win ? 450 : 0);
-    h('div', '$endt ' + (win ? '$win' : '$lose'), win ? 'MALWARE REMOVED' : 'IT GOT AWAY', end);
+    h('div', '$endt ' + (win ? '$win' : '$lose'), win ? (/^rig(workshop|build)$/.test(NAME) ? 'RIG BUILT' : 'WELL DONE') : 'NOT FINISHED YET', end);
     var row = h('div', '$row', null, end);
+    if (/^rig/.test(NAME)) row.style.display = 'none';
     var sp = spriteEl(mal, '$sprs', 64);
     row.appendChild(sp);
     if (sp.mal && win) sp.mal.die();
@@ -36797,8 +36807,9 @@ function Shell(opts, cfg) {
     }
     sfx(win ? 'malware_dissolve' : 'wrong');
     R.later(function () { jingle(win ? 'victory' : 'defeat'); }, win ? 450 : 0);
-    h('div', '$endt ' + (win ? '$win' : '$lose'), win ? 'MALWARE REMOVED' : 'IT GOT AWAY', end);
+    h('div', '$endt ' + (win ? '$win' : '$lose'), win ? (/^rig(workshop|build)$/.test(NAME) ? 'RIG BUILT' : 'WELL DONE') : 'NOT FINISHED YET', end);
     var row = h('div', '$row', null, end);
+    if (/^rig/.test(NAME)) row.style.display = 'none';
     var sp = spriteEl(mal, '$sprs', 64);
     row.appendChild(sp);
     if (sp.mal && win) sp.mal.die();
@@ -37688,8 +37699,9 @@ function Shell(opts, cfg) {
     }
     sfx(win ? 'malware_dissolve' : 'wrong');
     R.later(function () { jingle(win ? 'victory' : 'defeat'); }, win ? 450 : 0);
-    h('div', '$endt ' + (win ? '$win' : '$lose'), win ? 'MALWARE REMOVED' : 'IT GOT AWAY', end);
+    h('div', '$endt ' + (win ? '$win' : '$lose'), win ? (/^rig(workshop|build)$/.test(NAME) ? 'RIG BUILT' : 'WELL DONE') : 'NOT FINISHED YET', end);
     var row = h('div', '$row', null, end);
+    if (/^rig/.test(NAME)) row.style.display = 'none';
     var sp = spriteEl(mal, '$sprs', 64);
     row.appendChild(sp);
     if (sp.mal && win) sp.mal.die();
@@ -38827,8 +38839,9 @@ function Shell(opts, cfg) {
     }
     sfx(win ? 'malware_dissolve' : 'wrong');
     R.later(function () { jingle(win ? 'victory' : 'defeat'); }, win ? 450 : 0);
-    h('div', '$endt ' + (win ? '$win' : '$lose'), win ? 'MALWARE REMOVED' : 'IT GOT AWAY', end);
+    h('div', '$endt ' + (win ? '$win' : '$lose'), win ? (/^rig(workshop|build)$/.test(NAME) ? 'RIG BUILT' : 'WELL DONE') : 'NOT FINISHED YET', end);
     var row = h('div', '$row', null, end);
+    if (/^rig/.test(NAME)) row.style.display = 'none';
     var sp = spriteEl(mal, '$sprs', 64);
     row.appendChild(sp);
     if (sp.mal && win) sp.mal.die();
@@ -39839,8 +39852,9 @@ function Shell(opts, cfg) {
     }
     sfx(win ? 'malware_dissolve' : 'wrong');
     R.later(function () { jingle(win ? 'victory' : 'defeat'); }, win ? 450 : 0);
-    h('div', '$endt ' + (win ? '$win' : '$lose'), win ? 'MALWARE REMOVED' : 'IT GOT AWAY', end);
+    h('div', '$endt ' + (win ? '$win' : '$lose'), win ? (/^rig(workshop|build)$/.test(NAME) ? 'RIG BUILT' : 'WELL DONE') : 'NOT FINISHED YET', end);
     var row = h('div', '$row', null, end);
+    if (/^rig/.test(NAME)) row.style.display = 'none';
     var sp = spriteEl(mal, '$sprs', 64);
     row.appendChild(sp);
     if (sp.mal && win) sp.mal.die();
@@ -40841,8 +40855,9 @@ function Shell(opts, cfg) {
     }
     sfx(win ? 'malware_dissolve' : 'wrong');
     R.later(function () { jingle(win ? 'victory' : 'defeat'); }, win ? 450 : 0);
-    h('div', '$endt ' + (win ? '$win' : '$lose'), win ? 'MALWARE REMOVED' : 'IT GOT AWAY', end);
+    h('div', '$endt ' + (win ? '$win' : '$lose'), win ? (/^rig(workshop|build)$/.test(NAME) ? 'RIG BUILT' : 'WELL DONE') : 'NOT FINISHED YET', end);
     var row = h('div', '$row', null, end);
+    if (/^rig/.test(NAME)) row.style.display = 'none';
     var sp = spriteEl(mal, '$sprs', 64);
     row.appendChild(sp);
     if (sp.mal && win) sp.mal.die();
@@ -42782,8 +42797,9 @@ function Shell(opts, cfg) {
     }
     sfx(win ? 'malware_dissolve' : 'wrong');
     R.later(function () { jingle(win ? 'victory' : 'defeat'); }, win ? 450 : 0);
-    h('div', '$endt ' + (win ? '$win' : '$lose'), win ? 'MALWARE REMOVED' : 'IT GOT AWAY', end);
+    h('div', '$endt ' + (win ? '$win' : '$lose'), win ? (/^rig(workshop|build)$/.test(NAME) ? 'RIG BUILT' : 'WELL DONE') : 'NOT FINISHED YET', end);
     var row = h('div', '$row', null, end);
+    if (/^rig/.test(NAME)) row.style.display = 'none';
     var sp = spriteEl(mal, '$sprs', 64);
     row.appendChild(sp);
     if (sp.mal && win) sp.mal.die();
@@ -43707,8 +43723,9 @@ function Shell(opts, cfg) {
     }
     sfx(win ? 'malware_dissolve' : 'wrong');
     R.later(function () { jingle(win ? 'victory' : 'defeat'); }, win ? 450 : 0);
-    h('div', '$endt ' + (win ? '$win' : '$lose'), win ? 'MALWARE REMOVED' : 'IT GOT AWAY', end);
+    h('div', '$endt ' + (win ? '$win' : '$lose'), win ? (/^rig(workshop|build)$/.test(NAME) ? 'RIG BUILT' : 'WELL DONE') : 'NOT FINISHED YET', end);
     var row = h('div', '$row', null, end);
+    if (/^rig/.test(NAME)) row.style.display = 'none';
     var sp = spriteEl(mal, '$sprs', 64);
     row.appendChild(sp);
     if (sp.mal && win) sp.mal.die();
@@ -44693,8 +44710,9 @@ function Shell(opts, cfg) {
     }
     sfx(win ? 'malware_dissolve' : 'wrong');
     R.later(function () { jingle(win ? 'victory' : 'defeat'); }, win ? 450 : 0);
-    h('div', '$endt ' + (win ? '$win' : '$lose'), win ? 'MALWARE REMOVED' : 'IT GOT AWAY', end);
+    h('div', '$endt ' + (win ? '$win' : '$lose'), win ? (/^rig(workshop|build)$/.test(NAME) ? 'RIG BUILT' : 'WELL DONE') : 'NOT FINISHED YET', end);
     var row = h('div', '$row', null, end);
+    if (/^rig/.test(NAME)) row.style.display = 'none';
     var sp = spriteEl(mal, '$sprs', 64);
     row.appendChild(sp);
     if (sp.mal && win) sp.mal.die();
