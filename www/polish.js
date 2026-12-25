@@ -1934,3 +1934,1471 @@ function start(opts) {
   window.NSGames = window.NSGames || {};
   if (window.NSGames.rigworkshop) { window.NSRigClassic = window.NSGames.rigworkshop; window.NSGames.rigworkshop = Object.assign({}, window.NSRigClassic, { start: start }); }
 })();
+
+/* ---- pd1_deck.js ---- */
+/* Duel deck: five terms per chapter, taken from that chapter's lesson cards. "term|short meaning". Used by the duel mini-games (pd3), never shown before its chapter is reached. */
+window.NS_DECK = (function () {
+  const T = `
+1|Network|Two or more devices joined so they can share data
+1|Malware|Software made to harm: steal, spy, lock or attack
+1|Router|The box that links home devices to the internet
+1|Device|Anything that computes: a phone, a laptop, a TV
+1|Disconnect|The first step when a device acts infected
+2|Firewall|Allows or blocks traffic by rule
+2|WPA3|The newest and strongest home Wi-Fi security
+2|Firmware|The software inside a router that needs updates
+2|Default login|A factory name and password anyone can look up
+2|Guest network|A separate Wi-Fi for visitors and gadgets
+3|Backup|A spare copy of your files, kept for a bad day
+3|Off-site|A copy stored in a different building or city
+3|Restore test|Proof that a spare copy really works
+3|Privacy settings|Controls who sees your posts and location
+3|Offline copy|Cannot be reached by malware: it is unplugged
+4|Phishing|A fake message that wants your login or money
+4|Urgency|Pressure to act fast, a common scam sign
+4|Sender address|Check this before you trust an email
+4|Attachment|A file in a message that may hide malware
+4|Domain|The part of a web address right before the first slash
+5|Passphrase|Three or four random words used as a password
+5|Password manager|Makes, stores and fills in unique passwords
+5|Reuse|One password on many sites: one leak opens all
+5|Unique|What every account's password should be
+5|Leak|Stolen passwords spread online: time to change yours
+6|MFA|A second proof after your password
+6|Passkey|A login that only works on the real site
+6|Security key|A small physical device that proves it is you
+6|Prompt bombing|Spamming approval requests until you tap yes
+6|Recovery code|A one-time way back in if you lose your phone
+7|Breach|When a site's data is stolen by attackers
+7|Credential stuffing|Trying leaked logins on many other sites
+7|Botnet|Many hijacked devices under one attacker's control
+7|Login log|The list of recent sign-ins to check
+7|Session|How long a site keeps you signed in
+8|Social engineering|Tricking people instead of computers
+8|Vishing|A scam made by phone call
+8|Smishing|A scam sent by text message
+8|Pretexting|A made-up story that makes a request seem normal
+8|Gift card|A payment no real bank or office asks for
+9|Virus|Hides in a file and spreads when someone runs it
+9|Worm|Spreads by itself across a network
+9|Trojan|Pretends to be useful, hides something harmful
+9|Spyware|Secretly records what you type, see or say
+9|Ransomware|Encrypts files and demands payment
+10|Patch|An update that closes a security hole
+10|Antivirus|Scans files and watches for bad behaviour
+10|App store|A safer place to get programs: they are checked
+10|Permission|What an app is allowed to use, like the camera
+10|End of support|When an old device gets no more updates
+11|Stalkerware|Secretly tracks a person's phone and messages
+11|Screen lock|Keeps a lost phone closed to strangers
+11|Factory reset|Wipes a phone back to how it was sold
+11|Public Wi-Fi|A shared network not suited to banking
+11|Location access|A permission a torch app never needs
+12|IoT|Everyday things with a computer and a connection
+12|Smart camera|Can watch your home for you, or for a stranger
+12|Factory PIN|The code on every gadget box: change it first
+12|Network split|Keeping gadgets away from your laptop and files
+12|Sensor|Measures something, like heat or movement
+13|Shell|A place where you type commands
+13|grep|Prints the lines that match a pattern
+13|Pipe|Sends one command's output into the next
+13|Hidden file|Its name starts with a dot
+13|find|Hunts for files by name
+14|chmod|Changes who can read, write or run a file
+14|chown|Changes the owner of a file
+14|sudo|Runs one command as the administrator
+14|Group|Many users who share the same access
+14|Least privilege|Give only the access that is needed
+15|CTF|Legal practice puzzles with hidden answers
+15|Flag|The secret text you find to prove you solved it
+15|Caesar cipher|Shifts every letter by a fixed number
+15|Password guessing|Many failed logins from one address
+15|Base64|Text encoding that hides nothing: anyone can decode it
+16|IP address|A number that lets data find a device
+16|Port|A numbered door where one service listens
+16|DNS|Turns a name into an address
+16|Private address|Only works inside your own network
+16|Port scan|Checking which doors are open, with permission
+17|Packet|A small piece of data travelling on a network
+17|TCP|Sets up a connection and checks the order
+17|UDP|Fast sending with no check that it arrived
+17|Capture|A recording of network traffic
+17|Plain text|Data anyone on the path can read
+18|Evil twin|A fake access point with a familiar name
+18|HTTPS|Wraps a web connection in TLS
+18|VPN|Sends your traffic through an encrypted tunnel
+18|Man in the middle|Sits between you and a site, reading or changing data
+18|Certificate warning|The name, date or issuer does not match: stop
+19|Default deny|If no rule matches, the traffic is blocked
+19|First match|The firewall stops at this rule and reads no further
+19|Zone|One part of a network, like cameras or guests
+19|Segmentation|Splitting a network so damage stays small
+19|Rule test|Checking what must pass and what must not
+20|Hash|A fixed-size fingerprint of any data
+20|SHA-256|A common, trusted fingerprint function
+20|Salt|Random text added before a password is hashed
+20|AES|Uses one shared secret key to lock and unlock
+20|Collision|Two different inputs with the same fingerprint
+21|Public key|The half of a key pair you can share
+21|Private key|The half of a key pair you must never share
+21|Signature|Shows who made a file and that it did not change
+21|CA|An authority that signs certificates
+21|Revocation|Cancelling a key or certificate that was stolen
+22|Brute force|Trying every possible key
+22|Frequency analysis|Breaking a cipher by counting letters
+22|One-time pad|Unbreakable only if its key is never used twice
+22|MD5|An old hash with known collisions: avoid it
+22|Substitution|Swaps each letter for another: easy to break
+23|Scope|The list of exactly what you may test
+23|Rules of engagement|How you may test, and when to stop
+23|Bug bounty|A public offer to pay for reported flaws
+23|Disclosure|Telling the owner about a flaw, privately
+23|Written permission|What makes a test legal
+24|OSINT|Facts gathered from public sources
+24|Metadata|Hidden data about a file, like time or place
+24|Footprint|Everything the internet can show about you
+24|Lead|A clue worth checking, not yet proof
+24|Geotag|The place a photo was taken, stored inside it
+25|SQL injection|Typed text that changes a database query
+25|XSS|A script typed into a page that others then run
+25|Prepared statement|Keeps typed text apart from the query
+25|Output encoding|Makes the browser show text, not run it
+25|Allow-list|Accept only what is known to be valid
+26|Authentication|Proving who you are
+26|Authorisation|Checking what you may do
+26|IDOR|Changing a number in a link shows someone else's data
+26|API|How apps ask a server for data
+26|Status 403|The server knows you, but says no
+27|Recon|Looking carefully before touching anything
+27|Evidence|The exact request, the answer and the time
+27|Finding|One flaw, with its risk and its fix
+27|Retest|Checking that a fix really works
+27|Pentest|A planned attack the owner has agreed to
+28|Log|A record of what a system did and when
+28|Timeline|Events from many sources in time order
+28|Chain of custody|Who held the evidence, when, and what they did
+28|Clock offset|The gap to correct before joining two logs
+28|Planted evidence|A false record left to mislead you
+29|SOC|The team that watches a network day and night
+29|SIEM|Collects logs in one place and raises alerts
+29|Triage|Close it, watch it or escalate it
+29|Alert fatigue|Too many false alarms: people stop looking
+29|Escalate|Pass a serious case up, early and clearly
+30|IOC|A known bad address, domain or file hash
+30|Beaconing|Malware calling home on a steady timer
+30|Detection rule|A condition that raises an alert when it matches
+30|Tuning|Adjusting a noisy rule so people still trust it
+30|False positive|An alert about something harmless
+31|Containment|Cutting infected machines off, first of all
+31|Ransom note|Asks for money: keep it as evidence
+31|Recovery|Clean first, restore, test, then reconnect
+31|Offline backup|What decides how bad a ransomware day gets
+31|Decryption key|What paying does not guarantee you will get
+32|Root cause|The real reason an incident was possible
+32|Impact|Who was affected, for how long, what was lost
+32|Lessons learned|Specific changes so it cannot happen again
+32|Summary|The short start of a report: what and how it ended
+32|Incident report|Turns what you did into something others can use
+33|Tailgating|Following someone through a door they opened
+33|Badge|Opens only the doors its owner needs
+33|Visitor list|Checked before a stranger gets a pass
+33|Propped door|A habit that defeats every lock
+33|Escort|Someone who walks with each visitor
+34|Static analysis|Studying a file without running it
+34|Magic number|The first bytes that show a file's real type
+34|Strings|Readable text found inside a program
+34|Packer|Squeezes and scrambles a program to hide it
+34|Entropy|A high value hints that data is packed
+35|Sandbox|A throwaway machine to run a sample in
+35|Dynamic analysis|Watching what a program really does
+35|Snapshot|A saved state you can go back to
+35|Process|A program that is running right now
+35|Defanged link|Dots in brackets, so nobody clicks it
+36|Register|A tiny box in a processor that holds one number
+36|Debugger|Pauses a program so you can look inside
+36|Breakpoint|The line where you ask a program to stop
+36|Loop|A jump that goes back and repeats
+36|Branch|Where a program can go two ways
+37|Supply chain|Attacking what the target already trusts
+37|Typosquatting|A package named one letter from the real one
+37|SBOM|The list of every part inside a program
+37|Staged rollout|Updating a few machines before all of them
+37|Vendor|The company that makes what you install
+38|Single sign-on|One login that many services trust
+38|Token|A signed note that says who signed in
+38|Issuer|Who made the token: check it is the real one
+38|Expiry|The time after which a token is worthless
+38|Audience|The service a token was made for
+39|Role|A set of rights people can be given
+39|Privilege escalation|Climbing from a small account to a big one
+39|Access review|Listing who can do what, every few months
+39|Leaver|Their account must be closed the same day
+39|Nested group|A group inside a group that hides extra rights
+40|Cloud|Computers and storage rented from a provider
+40|Bucket|A cloud store for files with an access list
+40|Shared responsibility|The provider guards the building, you guard your data
+40|Encryption at rest|Makes a stolen copy unreadable
+40|Audit log|Who did what and when, turned on beforehand
+41|API key|A secret that lets a program use a service
+41|Vault|A locked store that hands out secrets safely
+41|Rotate|Make a new key and cancel the old one
+41|Commit history|Where a deleted secret still lives
+41|Environment variable|Keeps a value out of the code file
+42|Actuator|Moves something: a valve, a motor, a switch
+42|OT network|Runs the machines, kept apart from the office
+42|Manual mode|Running a plant by hand, without computers
+42|Safety system|Must be running before anything else restarts
+42|USB stick|Never plug a found one into a plant computer
+43|Deepfake|A made-up video or voice of a real person
+43|Call-back rule|Hang up, then ring a number you already have
+43|Code word|Agreed in person, to prove it is really family
+43|Second channel|Another trusted way to check a message
+43|Synthetic voice|Learned from a few minutes of recording
+44|Prompt injection|Hidden orders in text an AI will read
+44|Poisoned data|False text planted where an AI will learn it
+44|Human approval|Needed before an AI does something big
+44|Untrusted text|Data for an assistant to read, never orders
+44|Hallucination|A confident AI answer that is simply wrong
+45|Threat hunting|Searching before any alarm has rung
+45|Hypothesis|A specific guess you can test with logs
+45|Query|A question you ask a big set of logs
+45|Log gap|Missing lines: a clue in itself
+45|Technique|A named trick that attackers use again and again
+46|Red team|Attacks, to show what a real attacker could do
+46|Blue team|Detects and defends
+46|Purple team|Both sides share notes and learn faster
+46|Control|Something that stops or slows an attack
+46|Debrief|The talk after a test, where both sides learn
+47|Out-of-band|A channel that does not depend on the broken one
+47|Mesh radio|Each radio passes messages on: no tower needed
+47|Jamming|Drowning a radio signal in noise
+47|Single point of failure|One part that stops everything when it breaks
+47|Redundancy|A second part ready when the first one fails
+48|Caller ID|Can be faked: never proof of who is calling
+48|Defence in depth|Many layers, so one failure is not the end
+48|Mantrap|Two doors that never open at the same time
+48|Kiosk|A visitor screen that must keep data and code apart
+48|Lookalike badge|Why the desk checks the list every time
+49|Weak key|Made from the clock or a short number: can be guessed
+49|Randomness|What every strong key needs
+49|Isolation|Pulling a machine off the network right away
+49|Sample|A copy of malware kept for study
+49|Immutable backup|A copy nobody can change or delete
+50|Break-glass account|For an emergency only, and always checked after
+50|Two-person rule|One acts, one checks
+50|Just-in-time access|Admin rights for one job, for a short time
+50|Master key|The strongest key, so the hardest to use
+50|Tamper-proof log|A record that even an admin cannot edit
+51|Voice clone|Sounds like someone you love, but is a copy
+51|Challenge question|Only the real person knows the answer
+51|Liveness check|Asks a face or voice to do something unexpected
+51|Emotional pressure|The part of a fake call that stops you thinking
+51|Trusted number|Saved long before the strange call came
+52|Kill switch|A tested way to stop a system safely
+52|Oversight|People who can see and stop what an AI does
+52|Boundary|What a system must never be able to do by itself
+52|Shutdown plan|Written and practised before you need it
+52|Accountability|A named person answers for what a system does`;
+  const D = {}; T.trim().split('\n').forEach(l => { const a = l.split('|'); (D[+a[0]] = D[+a[0]] || []).push([a[1], a[2]]); }); return D;
+})();
+
+/* ---- pd2_duels.js ---- */
+/* Net duels: ten duel mini-games. GENERATED by expansions/duels/build.py from kit.js, kit2.js and duels/part.js. Do not edit here. */
+(function () {
+  'use strict';
+  var P = 'nd-', NAME = 'netduel';
+/* ====== KIT (kit.js): shared shell for every Tier 2 mini-game. Do not edit per game; extend in kit2.js or in your part. ======
+   gen.py wraps  [header: var P='xx-', NAME='id']  +  kit.js + kit2.js + your part  in one IIFE per game.
+   - Every class name written as "$name" (in h(), btn(), CSS strings) becomes P+"name", so games never clash.
+   - start(opts): `if (staleCheck()) return;` first, then `var sh = Shell(opts, cfg)`.
+   - Shell cfg: {title, lives:n (hearts in the top bar), hint:fn()->text (Bit button), closable, onExit, nested, startText}
+   - sh.R (later/every/cancel/on/loop: every timer and listener goes through it, so teardown is total)
+   - sh.say(text) Bit bubble, sh.shake(el), sh.flash(el,bad), sh.intro(title,lines,onStart), sh.finish(win,info), sh.destroy()
+   - sh.pill(cls) stat chip, sh.hearts.set(n), sh.key({Enter:fn,...}) keyboard map, sh.debug(obj) -> window.__<NAME>Debug
+   - end card: sh.finish(win,{stars,correct,wrong,best,line,why,extra:[lines]}) -> onEnd({win,correct,wrong,stars,bestStreak}) once.
+   - Keep opts working with ONLY {network, malware, level, onEnd}. */
+var FONT = "'VT323','Pixelify Sans',ui-monospace,Menlo,Consolas,monospace";
+var isOpen = false, openOv = null, curShell = null;
+function cx(s) { return String(s).replace(/\$/g, P); }
+function h(tag, cls, text, parent) {
+  var e = document.createElement(tag);
+  if (cls) e.className = cx(cls);
+  if (text != null) e.textContent = text;
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+function rnd(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+function shuffle(a) {
+  a = a.slice();
+  for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+  return a;
+}
+function reduced() {
+  try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; }
+}
+/* safe audio: never throws, works without NSAudio */
+function sfx(name) { try { if (window.NSAudio && NSAudio.sfx) NSAudio.sfx(name); } catch (e) { /* ignore */ } }
+function jingle(name) { try { if (window.NSAudio && NSAudio.jingle) NSAudio.jingle(name); } catch (e) { /* ignore */ } }
+function btn(text, cls, parent, fn) {
+  var b = h('button', '$btn ' + (cls || ''), text, parent);
+  b.type = 'button';
+  if (fn) b.addEventListener('click', function (e) { sfx('tap'); fn(e); });
+  return b;
+}
+function bitFace(parent) { return h('span', '$bface', null, parent); }
+/* creature sprite: NSMal animated canvas, else the sprite canvas from opts.malware, else a blank frame. Returns an element. */
+function spriteEl(mal, cls, px) {
+  mal = mal || {};
+  try {
+    if (window.NSMal && NSMal.has(mal.kind)) {
+      var cv = NSMal.make(mal.kind, px || 64, cls);
+      if (cv) return cv;
+    }
+    if (mal.sprite && mal.sprite.width) {
+      var c2 = document.createElement('canvas');
+      c2.width = mal.sprite.width; c2.height = mal.sprite.height; c2.className = cx(cls || '');
+      c2.getContext('2d').drawImage(mal.sprite, 0, 0);
+      return c2;
+    }
+  } catch (e) { /* fall through */ }
+  var b = document.createElement('div');
+  b.className = cx((cls || '') + ' $blank');
+  return b;
+}
+
+var KIT_CSS = [
+  '.$ov{position:fixed;left:0;top:0;right:0;bottom:0;z-index:1000;background:#0c1030;color:#eef0fa;font-family:' + FONT + ';font-size:16px;line-height:1.2;display:flex;flex-direction:column;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none;-webkit-tap-highlight-color:transparent;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);box-sizing:border-box}',
+  '.$ov *{box-sizing:border-box;font-family:inherit}',
+  '.$sc,.$sc *{touch-action:pan-y}',
+  '.$sc{overflow-y:auto;overflow-x:hidden}',
+  '.$top{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:3px 10px;background:#20243a;border-bottom:2px solid #343a5c;min-height:42px}',
+  '.$ttl{flex:0 1 auto;min-width:0;display:flex;flex-direction:column;line-height:1}',
+  '.$tname{font-size:19px;color:#22d3ee;white-space:nowrap}',
+  '.$tnet{font-size:13px;line-height:1.1;margin-top:2px;color:#a9b0d0;white-space:normal;max-width:min(46vw,280px)}',
+  '.$stat{flex:1 1 auto;min-width:0;display:flex;align-items:center;justify-content:flex-end;gap:10px;font-size:16px;overflow:hidden}',
+  '.$pill{font-size:16px;color:#a9b0d0;white-space:nowrap}.$pill b{color:#eef0fa;font-weight:normal}',
+  '.$pill.$bad,.$pill.$bad b{color:#ff4a5a}',
+  '.$hearts{display:flex;gap:4px;align-items:center}',
+  '.$hrt{width:16px;height:15px;background:#ff4a5a;clip-path:polygon(50% 100%,0 40%,0 15%,20% 0,50% 22%,80% 0,100% 15%,100% 40%)}',
+  '.$hrt.$lost{background:#343a5c}',
+  '.$hrt.$pulse{animation:$popk .45s}',
+  '.$main{flex:1 1 auto;min-height:0;position:relative;display:flex}',
+  '.$btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:5px 12px;border-radius:6px;border:2px solid #343a5c;background:#343a5c;color:#eef0fa;font-family:inherit;font-size:17px;line-height:1.1;text-align:center;cursor:pointer;margin:0;touch-action:manipulation}',
+  '.$btn:active{filter:brightness(1.3)}',
+  '.$btn:focus-visible{outline:2px solid #22d3ee;outline-offset:1px}',
+  '.$btn[disabled]{opacity:.45;cursor:default}',
+  '.$go{background:#ffd60a;border-color:#ffd60a;color:#23263a}',
+  '.$cy{background:#0e4f5c;border-color:#22d3ee}',
+  '.$dng{background:#5a1f2c;border-color:#ff4a5a}',
+  '.$grn{background:#174a30;border-color:#3fbf7a}',
+  '.$mini{min-height:32px;padding:2px 8px;font-size:15px}',
+  '.$bitb{flex:0 0 auto;min-height:36px;padding:2px 10px 2px 6px;gap:6px;border-color:#22d3ee;background:#0e2f46}',
+  '.$bface{position:relative;display:inline-block;width:20px;height:20px;background:#22d3ee;border-radius:3px}',
+  '.$bface:before,.$bface:after{content:"";position:absolute;top:6px;width:4px;height:6px;background:#0c1030}',
+  '.$bface:before{left:4px}.$bface:after{right:4px}',
+  '.$bub{position:absolute;right:8px;top:48px;z-index:9;max-width:min(380px,72%);background:#fbfbf4;border:2px solid #35508f;border-radius:6px;padding:6px 10px;color:#23263a;font-size:16px;display:none;touch-action:manipulation}',
+  '.$bub.$on{display:block;animation:$popk .35s}',
+  '.$bub b{color:#0e7490;font-weight:normal}',
+  '.$card{background:#fbfbf4;border:2px solid #35508f;border-radius:6px;color:#23263a;padding:8px 10px}',
+  '.$pan{background:#20243a;border:2px solid #343a5c;border-radius:6px}',
+  '.$bar{height:12px;border-radius:6px;background:#0c1030;border:2px solid #343a5c;overflow:hidden;position:relative}',
+  '.$bar>i{display:block;height:100%;background:#3fbf7a;transition:width .25s}',
+  '.$cover{position:absolute;left:0;top:0;right:0;bottom:0;z-index:7;background:#0c1030;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:10px;text-align:center;overflow-y:auto;touch-action:pan-y}',
+  '.$cover *{touch-action:pan-y}',
+  '.$icard{background:#fbfbf4;border:2px solid #35508f;color:#23263a;border-radius:6px;padding:10px 16px;max-width:540px;width:100%;display:flex;flex-direction:column;gap:6px;text-align:left}',
+  '.$icard .$ih{font-size:23px;color:#35508f}',
+  '.$icard p{margin:0;font-size:17px}',
+  '.$row{display:flex;align-items:center;gap:10px;justify-content:center}',
+  '.$sprs{width:48px;height:48px;image-rendering:pixelated;flex:0 0 auto;border:2px solid #343a5c;border-radius:6px;background:#0c1030}',
+  '.$blank{display:block}',
+  '.$endt{font-size:clamp(26px,7vw,46px);line-height:1}',
+  '.$endt.$win{color:#3fbf7a}.$endt.$lose{color:#ff4a5a}',
+  '.$q{font-size:18px}',
+  '.$why{max-width:560px;font-size:16px;color:#a9b0d0}',
+  '.$xtra{max-width:560px;font-size:16px;color:#c792ff}',
+  '.$stars{display:flex;gap:10px}',
+  '.$star{width:40px;height:40px;background:#343a5c;clip-path:polygon(50% 0,62% 36%,100% 38%,70% 60%,80% 100%,50% 76%,20% 100%,30% 60%,0 38%,38% 36%)}',
+  '.$star.$got{background:#ffd60a;animation:$starq .5s both}',
+  '.$shk{animation:$shk .4s}',
+  '@keyframes $shk{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}',
+  '@keyframes $popk{0%{transform:scale(.9);opacity:.3}60%{transform:scale(1.05)}100%{transform:scale(1);opacity:1}}',
+  '@keyframes $starq{0%{transform:scale(0) rotate(-40deg);opacity:0}70%{transform:scale(1.3) rotate(8deg);opacity:1}100%{transform:scale(1) rotate(0);opacity:1}}',
+  '@keyframes $blink{0%,100%{opacity:1}50%{opacity:.3}}',
+  '@keyframes $flash{0%{box-shadow:0 0 0 0 rgba(63,191,122,0)}35%{box-shadow:0 0 14px 4px rgba(63,191,122,.9)}100%{box-shadow:0 0 0 0 rgba(63,191,122,0)}}',
+  '@keyframes $flashr{0%{box-shadow:0 0 0 0 rgba(255,74,90,0)}35%{box-shadow:0 0 14px 4px rgba(255,74,90,.9)}100%{box-shadow:0 0 0 0 rgba(255,74,90,0)}}',
+  '@media (prefers-reduced-motion:reduce){.$ov *{animation:none!important;transition:none!important}}',
+  '@media (max-height:400px){.$top{min-height:38px;padding:2px 8px}.$cover{gap:6px;padding:6px}.$icard{padding:8px 12px;gap:4px}.$icard p{font-size:16px}.$icard .$ih{font-size:20px}.$endt{font-size:30px}.$star{width:34px;height:34px}.$q{font-size:17px}.$why,.$xtra{font-size:15px}}',
+  '@media (max-height:260px){.$top{min-height:34px}.$tnet{display:none}}'
+].join('\n');
+
+var partCss = '';
+function injectCss(extra) {
+  var id = P + 'style';
+  var old = document.getElementById(id);
+  if (old) return;
+  var s = document.createElement('style');
+  s.id = id;
+  s.textContent = cx(KIT_CSS + '\n' + (extra || '') + '\n' + (partCss || ''));
+  document.head.appendChild(s);
+}
+
+/* Resource registry: every timer, frame loop and listener goes through here so teardown is total. */
+function Reg() {
+  var dead = false, T = [], I = [], L = [], loops = [], raf = 0, last = 0;
+  function tick(ts) {
+    if (dead) return;
+    raf = requestAnimationFrame(tick);
+    var dt = last ? Math.min(0.1, (ts - last) / 1000) : 0.016;
+    last = ts;
+    for (var i = 0; i < loops.length; i++) loops[i](dt, ts);
+  }
+  return {
+    later: function (fn, ms) { var id = setTimeout(function () { if (!dead) fn(); }, ms); T.push(id); return id; },
+    every: function (fn, ms) { var id = setInterval(function () { if (!dead) fn(); }, ms); I.push(id); return id; },
+    cancel: function (id) { clearTimeout(id); clearInterval(id); },
+    on: function (t, ev, fn, o) { t.addEventListener(ev, fn, o); L.push([t, ev, fn, o]); },
+    loop: function (fn) { loops.push(fn); if (!raf) raf = requestAnimationFrame(tick); },
+    clear: function () {
+      dead = true;
+      T.forEach(clearTimeout); I.forEach(clearInterval);
+      if (raf) cancelAnimationFrame(raf);
+      L.forEach(function (x) { x[0].removeEventListener(x[1], x[2], x[3]); });
+      T = []; I = []; L = []; loops = [];
+    },
+    get dead() { return dead; }
+  };
+}
+
+/* Call first in start(): true = a live game is already open (do nothing). A previous overlay that was removed from the
+   page without a normal close is cleaned up here so the game can start again. */
+function staleCheck() {
+  if (curShell && !curShell.destroyed) {
+    if (curShell.ov && curShell.ov.parentNode) return true;
+    curShell.destroy(true);
+  }
+  if (isOpen && openOv && openOv.parentNode) return true;
+  isOpen = false; openOv = null; curShell = null;
+  return false;
+}
+
+/* The common frame: overlay, top bar with Bit hint button, intro card, end screen, teardown. */
+function Shell(opts, cfg) {
+  var R = Reg();
+  var mal = opts.malware || {};
+  var S = { R: R, done: false, started: false, destroyed: false, hints: 0, onDestroy: [], bubT: 0, opts: opts, cfg: cfg, mal: mal };
+  curShell = S;
+  isOpen = true;
+  var ov = S.ov = openOv = h('div', '$ov');
+  ov.setAttribute('data-game', NAME);
+  if (cfg.nested || opts.nested) ov.style.zIndex = '1001';
+  var top = S.top = h('div', '$top', null, ov);
+  var tt = h('div', '$ttl', null, top);
+  h('span', '$tname', cfg.title, tt);
+  h('span', '$tnet', opts.network || '', tt).title = opts.network || '';
+  S.stat = h('div', '$stat', null, top);
+  if (cfg.lives) {
+    var hw = h('div', '$hearts', null, S.stat);
+    hw.setAttribute('data-lives', String(cfg.lives));
+    var hs = [];
+    for (var hi = 0; hi < cfg.lives; hi++) hs.push(h('i', '$hrt', null, hw));
+    S.hearts = {
+      n: cfg.lives, max: cfg.lives,
+      set: function (n) {
+        var was = this.n;
+        this.n = clamp(n, 0, this.max);
+        hw.setAttribute('data-lives', String(this.n));
+        hs.forEach(function (e, i) {
+          e.className = cx('$hrt' + (i >= S.hearts.n ? ' $lost' : ''));
+          if (i === S.hearts.n && S.hearts.n < was && !reduced()) { e.classList.add(P + 'pulse'); }
+        });
+      }
+    };
+  }
+  S.pill = function (cls) { var e = h('span', '$pill ' + (cls || ''), null, S.stat); return e; };
+  var bit = S.bitBtn = h('button', '$btn $bitb', null, top);
+  bit.type = 'button';
+  bit.setAttribute('data-act', 'hint');
+  bitFace(bit);
+  h('span', null, 'Hint', bit);
+  if (cfg.closable || opts.embedded) {
+    /* Exit: the game's own handler, or by default end the game as not solved (onEnd once, overlay removed) */
+    S.exitBtn = btn('Exit', '', top, function () {
+      if (cfg.onExit) return cfg.onExit();
+      if (S.done || S.destroyed) return;
+      S.done = true;
+      S.destroy();
+      if (typeof opts.onEnd === 'function') opts.onEnd({ win: false, exited: true, stars: 0 });
+    });
+    S.exitBtn.style.minHeight = '36px';
+    S.exitBtn.setAttribute('data-act', 'exit');
+  }
+  S.main = h('div', '$main', null, ov);
+  var bub = S.bub = h('div', '$bub', null, ov);
+  S.say = function (text, ms) {
+    bub.textContent = '';
+    h('b', null, 'Bit: ', bub);
+    bub.appendChild(document.createTextNode(text));
+    bub.classList.add(P + 'on');
+    R.cancel(S.bubT);
+    S.bubT = R.later(function () { bub.classList.remove(P + 'on'); }, ms || 7000);
+  };
+  bub.addEventListener('click', function () { bub.classList.remove(P + 'on'); });
+  bit.addEventListener('click', function () {
+    if (!S.started || S.done) return;
+    sfx('tap');
+    S.hints++;
+    S.say(cfg.hint ? cfg.hint() : 'Look closely at the clues.', 8000);
+    if (S.onHint) S.onHint();
+  });
+  S.shake = function (el) {
+    if (!el || reduced()) return;
+    el.classList.remove(P + 'shk'); void el.offsetWidth; el.classList.add(P + 'shk');
+    R.later(function () { el.classList.remove(P + 'shk'); }, 450);
+  };
+  S.flash = function (el, bad) {
+    if (!el || reduced()) return;
+    var c = P + (bad ? 'flashr' : 'flash');
+    el.style.animation = 'none'; void el.offsetWidth; el.style.animation = c + ' .6s';
+  };
+
+  /* keep the overlay inside the visual viewport (on-screen keyboard) */
+  var vv = window.visualViewport;
+  function fit() {
+    if (!vv) return;
+    if (vv.scale && vv.scale > 1.02) return;
+    ov.style.height = vv.height + 'px';
+    ov.style.bottom = 'auto';
+    ov.style.top = vv.offsetTop + 'px';
+  }
+  if (vv) { R.on(vv, 'resize', fit); R.on(vv, 'scroll', fit); fit(); }
+
+  /* keyboard map: {Enter: fn, ArrowLeft: fn, '1': fn, ...}; fn(e) returns nothing. Ignored while typing in a field,
+     before start and after the end (Enter / Space on the end card are handled by finish()). */
+  S.keyMaps = [];
+  S.key = function (map) { S.keyMaps.push(map); };
+  R.on(window, 'keydown', function (e) {
+    if (S.destroyed) return;
+    var tg = e.target && e.target.tagName;
+    var typing = tg === 'INPUT' || tg === 'TEXTAREA' || tg === 'SELECT';
+    if (S.done) {
+      if ((e.key === 'Enter' || e.key === ' ') && S.backBtn && !typing && document.activeElement === document.body) { e.preventDefault(); S.backBtn.click(); }
+      return;
+    }
+    if (!S.started) {
+      if ((e.key === 'Enter' || e.key === ' ') && S.startBtn && !typing) { e.preventDefault(); S.startBtn.click(); }
+      return;
+    }
+    if (typing && e.key !== 'Escape') return;
+    for (var i = S.keyMaps.length - 1; i >= 0; i--) {
+      var f = S.keyMaps[i][e.key];
+      if (f) { e.preventDefault(); f(e); return; }
+    }
+    if (e.key === 'h' || e.key === 'H') { if (!typing) bit.click(); }
+  });
+
+  /* debug hook: window.__<NAME>Debug = obj (tests drive games through it); removed on destroy */
+  S.debug = function (obj) {
+    window['__' + NAME + 'Debug'] = obj;
+    S.onDestroy.push(function () { if (window['__' + NAME + 'Debug'] === obj) window['__' + NAME + 'Debug'] = null; });
+  };
+
+  /* intro card */
+  S.intro = function (title, lines, onStart) {
+    var cover = S.cover = h('div', '$cover', null, S.main);
+    cover.setAttribute('data-act', 'intro');
+    var c = h('div', '$icard', null, cover);
+    h('div', '$ih', title, c);
+    lines.forEach(function (l) { h('p', null, l, c); });
+    var b = btn(cfg.startText || 'Start', '$go', cover, function () {
+      if (S.started || S.done) return;
+      S.started = true;
+      if (cover.parentNode) cover.parentNode.removeChild(cover);
+      if (onStart) onStart();
+    });
+    b.style.minWidth = '180px';
+    b.setAttribute('data-act', 'start');
+    S.startBtn = b;
+    return cover;
+  };
+
+  /* silent = true: no onEnd (used when a stale overlay is replaced) */
+  S.destroy = function (silent) {
+    if (S.destroyed) return;
+    S.destroyed = true;
+    R.clear();
+    if (ov.parentNode) ov.parentNode.removeChild(ov);
+    S.onDestroy.forEach(function (f) { try { f(); } catch (e) { /* ignore */ } });
+    if (curShell === S) { curShell = null; isOpen = false; openOv = null; }
+  };
+
+  /* end screen. info: {stars, line, why, extra:[lines], correct, wrong, best, embedWin, embedLose} */
+  S.finish = function (win, info) {
+    if (S.done) return S.result;
+    S.done = true;
+    info = info || {};
+    var stars = win ? clamp(info.stars | 0, 1, 3) : 0;
+    var result = { win: !!win, correct: info.correct | 0, wrong: info.wrong | 0, stars: stars, bestStreak: info.best | 0 };
+    S.result = result;
+    var end = h('div', '$cover', null, ov);
+    end.style.zIndex = '12';
+    end.setAttribute('data-act', 'end');
+    end.setAttribute('data-win', win ? '1' : '0');
+    var closed = false;
+    function back() {
+      if (closed) return;
+      closed = true;
+      S.destroy();
+      if (typeof opts.onEnd === 'function') opts.onEnd(result);
+    }
+    if (opts.embedded) {
+      h('div', '$endt ' + (win ? '$win' : '$lose'), win ? (info.embedWin || 'SOLVED') : (info.embedLose || 'NOT SOLVED'), end);
+      if (info.line) h('div', '$q', info.line, end);
+      if (info.why) h('div', '$why', info.why, end);
+      (info.extra || []).forEach(function (t) { h('div', '$xtra', t, end); });
+      S.backBtn = btn(opts.backLabel || 'Back', '$go', end, back);
+      S.backBtn.style.minWidth = '180px';
+      S.backBtn.setAttribute('data-act', 'back');
+      return result;
+    }
+    sfx(win ? 'malware_dissolve' : 'wrong');
+    R.later(function () { jingle(win ? 'victory' : 'defeat'); }, win ? 450 : 0);
+    h('div', '$endt ' + (win ? '$win' : '$lose'), win ? 'MALWARE REMOVED' : 'IT GOT AWAY', end);
+    var row = h('div', '$row', null, end);
+    var sp = spriteEl(mal, '$sprs', 64);
+    row.appendChild(sp);
+    if (sp.mal && win) sp.mal.die();
+    h('div', '$q', mal.name || 'Malware', row);
+    if (info.line) h('div', '$q', info.line, end);
+    if (info.why) h('div', '$why', info.why, end);
+    (info.extra || []).forEach(function (t) { h('div', '$xtra', t, end); });
+    var sr = h('div', '$stars', null, end);
+    sr.setAttribute('data-stars', String(stars));
+    for (var n = 0; n < 3; n++) {
+      var st = h('div', '$star' + (n < stars ? ' $got' : ''), null, sr);
+      if (n < stars) st.style.animationDelay = (0.3 + n * 0.4) + 's';
+    }
+    h('div', '$q', 'Data shards earned: ' + stars, end);
+    S.backBtn = btn('Back to town', '$go', end, back);
+    S.backBtn.style.minWidth = '180px';
+    S.backBtn.setAttribute('data-act', 'back');
+    return result;
+  };
+
+  document.body.appendChild(ov);
+  return S;
+}
+/* ---------- end of kit.js ---------- */
+
+/* ====== KIT 2 (kit2.js): shared components built on kit.js ====== 
+   Creature(parent, mal, {taunts, compact})  creature panel: sprite, name, mood face, speech bubble
+   InfoBar(parent)                            bottom bar: ib.set(headline, '$good'|'$bad'|'$soft', body, {label, fn, act})
+   Tabs(parent, [{id,label}], onChange)       tab row, buttons carry data-act="tab-<id>"
+   Modal(sh, title, options, onPick, extra)   centred option list over sh.main with number keys and Esc
+   Rng(seed)                                   small seeded random for repeatable generated content
+   starsFrom(mistakes, hints, win)             default star rule: 0 mistakes and <=1 hint = 3, <=2 = 2, else 1
+   fmtTime(sec)                                m:ss */
+var KIT2_CSS = [
+  '.$cr{min-height:0;min-width:0;background:#20243a;border:2px solid #343a5c;border-radius:6px;padding:6px;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;overflow:hidden}',
+  '.$crh{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:3px}',
+  '.$crs{width:64px;height:64px;image-rendering:pixelated;flex:0 0 auto;border:2px solid #343a5c;border-radius:6px;background:#0c1030}',
+  '.$crn{font-size:17px;max-width:100%;overflow-wrap:anywhere}',
+  '.$mood{display:flex;align-items:center;gap:6px;font-size:15px;color:#a9b0d0}',
+  '.$face{position:relative;width:26px;height:18px;flex:0 0 auto;background:#0c1030;border:2px solid #343a5c;border-radius:4px}',
+  '.$face i{position:absolute;top:3px;width:4px;height:4px;background:#eef0fa}',
+  '.$face i:nth-child(1){left:3px}.$face i:nth-child(2){right:3px}',
+  '.$face b{position:absolute;left:5px;right:5px;bottom:2px;height:2px;background:#eef0fa}',
+  '.$m-smug{border-color:#8a3fd0}.$m-smug .$face{border-color:#8a3fd0}',
+  '.$m-smug .$face i{height:2px;top:5px;background:#c792ff}',
+  '.$m-smug .$face b{height:5px;bottom:1px;background:none;border-bottom:2px solid #c792ff;border-radius:0 0 8px 8px}',
+  '.$m-mad{border-color:#ff4a5a}.$m-mad .$face{border-color:#ff4a5a}',
+  '.$m-mad .$face i{background:#ff4a5a;height:3px;width:5px}',
+  '.$m-mad .$face i:nth-child(1){transform:rotate(28deg)}.$m-mad .$face i:nth-child(2){transform:rotate(-28deg)}',
+  '.$m-mad .$face b{height:5px;bottom:1px;background:none;border-top:2px solid #ff4a5a;border-radius:8px 8px 0 0}',
+  '.$m-smug .$crs{animation:$smugk 1.1s ease-in-out infinite}',
+  '.$m-mad .$crs{animation:$madk .45s 2}',
+  '.$crb{flex:1 1 auto;min-height:0;width:100%;overflow:auto;background:#0c1030;border:2px solid #343a5c;border-radius:6px;padding:4px 6px;font-size:16px;color:#c792ff;text-align:left;overflow-wrap:anywhere}',
+  '.$crb.$bpop{animation:$popk .35s}',
+  '.$info{flex:0 0 auto;display:flex;align-items:center;gap:8px;min-height:50px;background:#20243a;border:2px solid #343a5c;border-radius:6px;padding:5px 8px}',
+  '.$itx{flex:1 1 auto;min-width:0;font-size:16px;overflow-wrap:anywhere}',
+  '.$hd{display:block;font-size:18px}',
+  '.$good{color:#3fbf7a}.$bad{color:#ff4a5a}.$soft{color:#a9b0d0}.$warn{color:#ffb040}',
+  '.$info .$go{flex:0 0 auto;min-width:84px}',
+  '.$tabs{flex:0 0 auto;display:flex;gap:6px}',
+  '.$tab{min-height:34px;padding:2px 14px;font-size:17px;border-radius:6px 6px 0 0}',
+  '.$tab.$sel{background:#ffd60a;border-color:#ffd60a;color:#23263a}',
+  '.$modal{position:absolute;left:0;top:0;right:0;bottom:0;z-index:8;background:rgba(12,16,48,.86);display:flex;align-items:center;justify-content:center;padding:8px;touch-action:pan-y}',
+  '.$mcard{width:min(520px,100%);max-height:100%;overflow-y:auto;background:#fbfbf4;border:2px solid #35508f;border-radius:6px;color:#23263a;padding:10px 12px;display:flex;flex-direction:column;gap:6px}',
+  '.$mcard .$mh{font-size:21px;color:#35508f}',
+  '.$mcard .$ms{font-size:16px;color:#4a5072}',
+  '.$mopt{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:4px 10px;text-align:left;justify-content:flex-start;background:#e4ecff;border-color:#35508f;color:#23263a;font-size:18px}',
+  '.$mopt small{display:block;font-size:14px;color:#4a5072}',
+  '.$mopt .$mk{flex:0 0 auto;min-width:22px;height:22px;border-radius:4px;background:#35508f;color:#fff;font-size:16px;display:flex;align-items:center;justify-content:center}',
+  '.$mopt.$ok{background:#dcf4e6;border-color:#1f8a52}.$mopt.$no{background:#ffe0e4;border-color:#d63a4a}',
+  '@keyframes $smugk{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-3px) rotate(-5deg)}}',
+  '@keyframes $madk{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}',
+  '@media (max-height:400px){.$crs{width:48px;height:48px}.$info{min-height:44px;padding:4px 8px}.$tab{min-height:30px}.$mopt{min-height:40px}}'
+].join('\n');
+partCss += '\n' + KIT2_CSS;
+
+var TAUNTS = {
+  start: ['Let me see you try.', 'Your network is my playground.'],
+  good: ['Argh! How did you see that?', 'Fine. Lucky guess.', 'Hmph. I will try harder.'],
+  bad: ['Ha! You missed it.', 'Too easy. Thanks!', 'Delicious. More mistakes?'],
+  hurt: ['Hey! That one was fine.', 'Seeing things now?'],
+  win: ['No! My plan...'], lose: ['Mine. All mine.']
+};
+
+function Creature(parent, mal, o) {
+  o = o || {};
+  var T = o.taunts || TAUNTS;
+  var C = { name: mal.name || 'Malware' };
+  var el = C.el = h('div', '$cr', null, parent);
+  var head = h('div', '$crh', null, el);
+  C.sprite = spriteEl(mal, '$crs', o.px || 64);
+  head.appendChild(C.sprite);
+  h('div', '$crn', C.name, head);
+  var mood = h('div', '$mood', null, head);
+  var face = h('div', '$face', null, mood);
+  h('i', null, null, face); h('i', null, null, face); h('b', null, null, face);
+  var moodTx = h('span', null, 'watching', mood);
+  var bub = C.bub = h('div', '$crb', null, el);
+  C.mood = function (m, word) {
+    if (m === 'mad' && C.sprite && C.sprite.mal) C.sprite.mal.hit();
+    el.className = cx('$cr' + (m ? ' $m-' + m : ''));
+    moodTx.textContent = word || (m === 'smug' ? 'smug' : m === 'mad' ? 'annoyed' : 'watching');
+  };
+  C.sayText = function (t) {
+    bub.textContent = C.name + ': "' + t + '"';
+    bub.classList.remove(P + 'bpop'); void bub.offsetWidth; bub.classList.add(P + 'bpop');
+  };
+  C.say = function (kind) { var a = T[kind] || TAUNTS[kind]; if (a) C.sayText(pick(a)); };
+  C.say('start');
+  return C;
+}
+
+function InfoBar(parent) {
+  var el = h('div', '$info', null, parent);
+  el.setAttribute('data-bar', 'info');
+  return {
+    el: el,
+    set: function (headline, hcls, body, b) {
+      el.textContent = '';
+      var tx = h('div', '$itx', null, el);
+      if (headline) h('span', '$hd ' + (hcls || ''), headline, tx);
+      if (body) h('span', hcls === '$soft' ? '$soft' : null, body, tx);
+      if (b) {
+        var x = btn(b.label, '$go', el, b.fn);
+        if (b.act) x.setAttribute('data-act', b.act);
+        return x;
+      }
+      return null;
+    }
+  };
+}
+
+function Tabs(parent, tabs, onChange) {
+  var row = h('div', '$tabs', null, parent), btns = {}, T = { cur: null, row: row };
+  tabs.forEach(function (t) {
+    var b = btn(t.label, '$tab', row, function () { T.set(t.id); });
+    b.setAttribute('data-act', 'tab-' + t.id);
+    btns[t.id] = b;
+  });
+  T.set = function (id) {
+    T.cur = id;
+    Object.keys(btns).forEach(function (k) { btns[k].className = cx('$btn $tab' + (k === id ? ' $sel' : '')); });
+    if (onChange) onChange(id);
+  };
+  T.show = function (on) { row.style.display = on ? '' : 'none'; };
+  return T;
+}
+
+/* options: [{text, sub, ok (optional, for styling after a pick), key}] ; onPick(index, option, card). Returns {close, el, mark}. */
+function Modal(sh, title, options, onPick, extra) {
+  var w = h('div', '$modal', null, sh.main);
+  w.setAttribute('data-act', 'modal');
+  var c = h('div', '$mcard $sc', null, w);
+  h('div', '$mh', title, c);
+  if (extra) h('div', '$ms', extra, c);
+  var bs = [], map = {}, M = { el: w, btns: bs, closed: false };
+  options.forEach(function (o, i) {
+    var b = h('button', '$btn $mopt', null, c);
+    b.type = 'button';
+    h('span', '$mk', String(i + 1), b);
+    var tx = h('span', null, null, b);
+    tx.appendChild(document.createTextNode(o.text));
+    if (o.sub) h('small', null, o.sub, tx);
+    b.setAttribute('data-opt', String(i));
+    b.addEventListener('click', function () { sfx('tap'); if (!M.closed && onPick) onPick(i, o, M); });
+    bs.push(b);
+    if (i < 9) map[String(i + 1)] = function () { if (!M.closed && onPick) onPick(i, o, M); };
+  });
+  map.Escape = function () { if (M.cancel) M.cancel(); };
+  sh.key(map);
+  M.mark = function (i, ok) { bs[i].classList.add(P + (ok ? 'ok' : 'no')); };
+  M.close = function () {
+    if (M.closed) return;
+    M.closed = true;
+    var ix = sh.keyMaps.indexOf(map); if (ix >= 0) sh.keyMaps.splice(ix, 1);
+    if (w.parentNode) w.parentNode.removeChild(w);
+  };
+  return M;
+}
+
+/* seeded random: Rng(seed) -> function () in [0,1) */
+function Rng(seed) {
+  var s = (seed >>> 0) || 1;
+  return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+}
+function starsFrom(mistakes, hints, win) {
+  if (!win) return 0;
+  if (mistakes <= 0 && hints <= 1) return 3;
+  if (mistakes <= 1 || (mistakes <= 2 && hints <= 1)) return 2;
+  return 1;
+}
+function fmtTime(s) { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
+function lev(a, b) {
+  var m = [], i, j;
+  for (i = 0; i <= a.length; i++) m[i] = [i];
+  for (j = 0; j <= b.length; j++) m[0][j] = j;
+  for (i = 1; i <= a.length; i++) for (j = 1; j <= b.length; j++)
+    m[i][j] = Math.min(m[i - 1][j] + 1, m[i][j - 1] + 1, m[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return m[a.length][b.length];
+}
+/* ---------- end of kit2.js ---------- */
+
+/* ====== Net duels: ten small games for netrunner duels (and some wild malware). One arena, one rival, questions and terms only from chapters already taught.
+   start(opts): { game:id, rival:{name,sprite}, hero:{name,sprite}, questions:[{q,options,answer,explain}], deck:[[term,meaning]], level:1-5, duel:true, onEnd }
+   Without rival/deck (a wild malware hunt) the malware is the rival and the deck comes from NS_DUEL_DATA(). */
+partCss += '\n' + [
+  '.$a{flex:1 1 auto;min-width:0;min-height:0;display:flex;flex-direction:column;gap:6px;padding:6px 10px}',
+  '.$g{flex:1 1 auto;min-height:0;position:relative;display:flex;flex-direction:column;gap:6px;justify-content:center}',
+  '.$vs{display:flex;align-items:center;gap:6px;font-size:18px;white-space:nowrap}.$vs canvas{width:34px;height:34px;image-rendering:pixelated;background:#141a3c;border:2px solid #4c5ec4;border-radius:6px}.$vs b{font-weight:normal;font-size:22px;color:#ffe14a}.$vs .$rv canvas{border-color:#ff6a7a}.$vs span{display:inline-flex;align-items:center;gap:5px}',
+  '.$qc{background:#fbfbf4;border:2px solid #35508f;border-radius:6px;color:#23263a;padding:8px 12px;font-size:20px;line-height:1.15;text-align:center}',
+  '.$op{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}.$op .$btn{min-height:46px;font-size:18px;background:#262c52;border-color:#4c5ec4;justify-content:flex-start;text-align:left;gap:8px}.$op .$btn i{font-style:normal;color:#8fe3ff}',
+  '.$op .$ok{background:#1a5a38;border-color:#3fbf7a}.$op .$no{background:#6a2230;border-color:#ff6a7a}.$op .$gone{visibility:hidden}.$op .$tip{border-color:#22d3ee;box-shadow:0 0 0 2px #22d3ee}',
+  '.$tm{height:8px;background:#141a3c;border:1px solid #4c5ec4;border-radius:4px;overflow:hidden}.$tm i{display:block;height:100%;background:#ffe14a;width:100%}',
+  '.$a .$info{background:#141a3c}.$a .$info:empty{visibility:hidden}',
+  '.$say{font-size:18px;text-align:center;color:#eef0fa;text-shadow:0 1px 0 #0a0a20,1px 0 0 #0a0a20,-1px 0 0 #0a0a20,0 -1px 0 #0a0a20}',
+  '.$wrap{display:flex;gap:8px;min-height:0;flex:1 1 auto;align-items:stretch}.$wrap>div{min-width:0}.$grow{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;gap:6px}',
+  /* ladder */ '.$lad{flex:0 0 136px;display:flex;flex-direction:column-reverse;gap:2px;justify-content:center}.$lad div{display:flex;justify-content:space-between;font-size:15px;line-height:1.1;padding:2px 8px;background:#20264e;border-radius:3px;color:#aeb6e0}.$lad .$safe{color:#ffe14a}.$lad .$now{background:#ffd60a;color:#23263a}.$lad .$don{background:#1a5a38;color:#dff5e6}.$lad .$riv{box-shadow:inset 0 0 0 2px #ff6a7a}',
+  '.$life{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}.$life .$btn{min-height:40px;font-size:16px}',
+  /* flash cards */ '.$fc{position:relative;width:min(430px,100%);height:104px;margin:0 auto;perspective:900px}.$fi{position:absolute;inset:0;transition:transform .35s;transform-style:preserve-3d}.$fi.$fl{transform:rotateY(180deg)}.$ff{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:8px;display:flex;align-items:center;justify-content:center;padding:8px 14px;text-align:center;font-size:26px;background:#fbfbf4;color:#23263a;border:3px solid #35508f}.$fb{transform:rotateY(180deg);background:#e2f6ea;border-color:#1f8a52;font-size:20px}.$stk{position:absolute;inset:0;border-radius:8px;background:#d5daf0;border:3px solid #35508f}',
+  /* sticks */ '.$cup{position:relative;height:150px;width:min(560px,100%);margin:0 auto;display:flex;justify-content:center;align-items:flex-end;gap:5px;padding:0 24px 0}.$stick{position:relative;flex:0 1 44px;height:132px;border:2px solid #6e4426;border-radius:5px 5px 0 0;background:#e2b878;color:#4a2a14;font-size:22px;padding:6px 0 0;text-align:center;cursor:pointer;transition:transform .3s;font-family:inherit;touch-action:manipulation}.$stick:focus-visible{outline:3px solid #22d3ee}.$stick.$up{transform:translateY(-22px)}.$stick.$used{opacity:.25;pointer-events:none}.$stick:after{content:"";position:absolute;left:0;right:0;bottom:0;height:22px;background:var(--c,transparent)}.$rim{position:absolute;left:0;right:0;bottom:0;height:58px;background:#a8432e;border:3px solid #5a1c14;border-radius:4px 4px 16px 16px;pointer-events:none;display:flex;align-items:center;justify-content:center;font-size:18px;color:#ffe0a0}',
+  /* memory */ '.$mem{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;flex:1 1 auto;min-height:0}.$mc{border:2px solid #4c5ec4;border-radius:6px;background:#2a3470;color:#8fa0f0;font-family:inherit;font-size:30px;padding:4px 6px;line-height:1.08;cursor:pointer;min-height:64px;touch-action:manipulation;overflow:hidden}.$mc.$op1{background:#fbfbf4;color:#23263a;font-size:16px;border-color:#35508f}.$mc.$tt{font-size:19px;color:#0e5a8a}.$mc.$mine{background:#dff5e6;border-color:#3fbf7a}.$mc.$his{background:#ffdfe3;border-color:#ff6a7a}.$mc:focus-visible{outline:3px solid #22d3ee}',
+  /* truth */ '.$tf{display:flex;gap:10px}.$tf .$btn{flex:1 1 0;min-height:56px;font-size:24px}.$st{background:#fbfbf4;border:3px solid #35508f;border-radius:8px;color:#23263a;padding:12px 16px;text-align:center;touch-action:none;cursor:grab}.$st b{display:block;font-weight:normal;font-size:27px;color:#0e5a8a}.$st span{font-size:20px}',
+  /* rope, catch, wheel */ '.$cv{display:block;margin:0 auto;image-rendering:pixelated;max-width:100%}',
+  /* decrypt */ '.$wd{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 5px}.$wd i{font-style:normal;width:26px;height:34px;border-bottom:4px solid #8fe3ff;font-size:29px;line-height:32px;text-align:center;color:#fff;background:#141a3c}.$wd .$sp{background:none;border:0;width:14px}.$kb{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:4px}.$kb .$btn{min-height:42px;padding:0;font-size:21px;background:#262c52;border-color:#4c5ec4}.$kb .$ok{background:#1a5a38}.$kb .$no{background:#4a2030;opacity:.55}',
+  /* grid claim */ '.$ttt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:min(560px,100%);margin:0 auto}.$cell{min-height:62px;border:2px solid #4c5ec4;border-radius:6px;background:#262c52;color:#dfe3fa;font-family:inherit;font-size:17px;line-height:1.05;padding:4px 6px;cursor:pointer;touch-action:manipulation}.$cell.$mine{background:#1a5a38;border-color:#3fbf7a}.$cell.$his{background:#6a2230;border-color:#ff6a7a}.$cell:focus-visible{outline:3px solid #22d3ee}',
+  '.$f1 .$qc{font-size:17px;padding:4px 10px}.$f1 .$op{gap:4px}.$f1 .$op .$btn{min-height:36px;font-size:16px;line-height:1.02;padding-top:2px;padding-bottom:2px}.$f1 .$cv{max-height:26vh;width:auto!important}.$f1 .$fc{height:74px}.$f1 .$kb .$btn{min-height:36px}.$f1 .$life .$btn{min-height:34px}.$f1 .$lad div{padding:1px 8px;font-size:14px}.$f1 .$cell{min-height:50px;font-size:16px}',
+  '.$f2 .$qc{font-size:16px;line-height:1.02;padding:3px 8px}.$f2 .$op .$btn{min-height:30px;font-size:15px}.$f2 .$cv{max-height:20vh}.$f2 .$say{font-size:15px;line-height:1}.$f2 .$fc{height:62px}.$f2 .$ff{font-size:20px}.$f2 .$fb{font-size:16px}.$f2 .$kb .$btn{min-height:31px;font-size:18px}.$g.$f3{overflow-y:auto;justify-content:flex-start}',
+  '@media (max-height:400px){.$a{padding:4px 8px;gap:4px}.$g{gap:4px}.$qc{font-size:18px;padding:6px 10px}.$op .$btn{min-height:42px;font-size:17px}.$op{gap:5px}.$cup{height:128px}.$stick{height:112px}.$rim{height:46px}.$fc{height:88px}}',
+  '@media (max-width:560px){.$op{grid-template-columns:minmax(0,1fr)}.$kb{grid-template-columns:repeat(7,minmax(0,1fr))}.$mem{grid-template-columns:repeat(2,minmax(0,1fr))}.$lad{flex-basis:92px}.$vs em{display:none}}'
+].join('\n');
+
+var GAMES = {
+  ladder: { t: 'Signal Ladder', d: 'Climb the ladder, one question at a time, past the rung your rival reached.', r: ['Every right answer climbs one rung. Climb past the rung marked with your rival to win.', 'A wrong answer drops you to the last safe rung. Two wrong answers end the climb.', 'Three helpers, once each: Filter removes two answers, Ask Bit, Swap the question.'], f: gLadder },
+  flash: { t: 'Flash Cards', d: 'Clear your stack of cards before your rival clears theirs.', r: ['A card shows a term. Pick what it means.', 'Right: the card is gone. Wrong: it goes to the bottom, and your rival clears one.', 'Your rival clears cards too. Empty your stack first.'], f: gFlash },
+  sticks: { t: 'Stick Draw', d: 'Draw a stick from the cup. Its hidden colour sets the points.', r: ['Pull any stick. The hidden end shows its colour: green 1, blue 2, gold 3 points.', 'Answer the question to keep the points. A red stick costs a point if you miss.', 'Five sticks each. Most points wins.'], f: gSticks },
+  memory: { t: 'Memory Match', d: 'Turn cards over and pair each term with its meaning.', r: ['Turn over two cards. A term and its meaning make a pair, and you go again.', 'No pair: your rival has a turn. Watch what they turn over.', 'Five pairs. Three wins it.'], f: gMemory },
+  truth: { t: 'True or Fake', d: 'Is the meaning right, or did someone swap it?', r: ['A term with a meaning. Is it true or fake?', 'Tap a button, or swipe the card: right for true, left for fake.', 'Eight cards. Beat your rival\'s score.'], f: gTruth },
+  tug: { t: 'Firewall Tug', d: 'A tug of war. Every right answer pulls the rope.', r: ['A right answer pulls the rope one step. A quick one pulls two.', 'Your rival pulls all the time, and a wrong answer lets the rope slip.', 'Pull the flag over your line to win.'], f: gTug },
+  decrypt: { t: 'Decrypt', d: 'Find the hidden word, letter by letter, from its meaning.', r: ['Read the meaning. Find the word one letter at a time.', 'Six wrong letters and the word is lost.', 'Solve two of three words to win.'], f: gDecrypt },
+  grid: { t: 'Grid Claim', d: 'Three in a row, and every square is a question.', r: ['Pick a square and answer its question to claim it.', 'Your rival claims one after you.', 'Three in a row wins. If the grid fills up, most squares wins.'], f: gGrid },
+  wheel: { t: 'Packet Wheel', d: 'Spin, answer, then bank it or risk it.', r: ['Spin the wheel, then answer to add the points to your pot.', 'Bank the pot to keep it, or spin again for more. A wrong answer empties the pot.', 'First to 100 banked points wins.'], f: gWheel },
+  rain: { t: 'Packet Catch', d: 'Move Bit under the packet that fits the meaning.', r: ['Read the meaning. Three packets fall, one of them fits.', 'Tap a lane (or use the arrow keys) to move Bit under the right one.', 'Catch six before three get past you.'], f: gRain }
+};
+var AI = [0, .42, .48, .54, .6, .66];
+
+function start(opts) {
+  opts = opts || {};
+  if (staleCheck()) return;
+  injectCss();
+  var id = GAMES[opts.game] ? opts.game : 'ladder', G = GAMES[id], data = (window.NS_DUEL_DATA && (!opts.deck || !opts.questions)) ? NS_DUEL_DATA() : {};
+  var riv = opts.rival || { name: (opts.malware || {}).name || 'Rival', mal: opts.malware }, hero = opts.hero || data.hero || { name: 'You' };
+  var o2 = {}; for (var k in opts) o2[k] = opts[k]; if (opts.duel) { o2.embedded = true; o2.backLabel = opts.backLabel || 'Back to the road'; }
+  var sh = Shell(o2, { title: G.t, hint: function () { return A.hint ? A.hint() : 'Read it twice. The rival is fast, not careful.'; }, closable: true }), R = sh.R;
+  var lv = clamp(opts.level | 0 || 1, 1, 5); if (!opts.duel) lv = clamp(Math.ceil((opts.level | 0 || 1) / 6), 1, 5);
+  var qs = shuffle((opts.questions && opts.questions.length >= 8 ? opts.questions : data.questions) || []), qi = 0, deck = shuffle(opts.deck || data.deck || []), di = 0;
+  var A = { sh: sh, R: R, lv: lv, ai: AI[lv], ok: 0, bad: 0, streak: 0, best: 0, over: false, keys: {}, riv: riv, hero: hero, wild: !opts.duel };
+  A.q = function () { if (qi >= qs.length) { qs = shuffle(qs); qi = 0; } return qs[qi++]; };
+  A.cards = function (n) { var out = [], seen = {}; for (var g = 0; g < deck.length * 2 && out.length < n; g++) { if (di >= deck.length) { deck = shuffle(deck); di = 0; } var c = deck[di++]; if (!seen[c[0]]) { seen[c[0]] = 1; out.push(c); } } return out; };
+  A.others = function (c, n, f) { return shuffle(deck.filter(function (d) { return d[0] !== c[0] && (!f || f(d)); })).slice(0, n); };
+  /* header: hero and rival with their scores */
+  var vs = h('div', '$vs', null, sh.stat);
+  function face(p, cls) { var s = h('span', cls, null, vs), c = null; try { if (p.sprite && p.sprite.width) { c = document.createElement('canvas'); c.width = c.height = 34; var x = c.getContext('2d'), w = p.sprite.width, hh = p.sprite.height, z = Math.min(w, hh) * (p.head || .72); x.imageSmoothingEnabled = false; x.drawImage(p.sprite, (w - z) / 2, hh * (p.top || .06), z, z, 0, 0, 34, 34); } else if (p.mal) c = spriteEl(p.mal, '', 34); } catch (e) { c = null; } return { s: s, c: c }; }
+  var f1 = face(hero, ''), s1 = h('b', null, '0', null), f2, s2 = h('b', null, '0', null); if (f1.c) f1.s.appendChild(f1.c); f1.s.appendChild(s1); h('em', null, 'vs', vs).style.cssText = 'font-style:normal;color:#aeb6e0'; f2 = face(riv, '$rv'); f2.s.appendChild(s2); if (f2.c) f2.s.appendChild(f2.c); h('em', null, riv.name, f2.s).style.cssText = 'font-style:normal;color:#ffc2c8;max-width:110px;overflow:hidden;text-overflow:ellipsis';
+  A.score = function (a, b) { s1.textContent = a; s2.textContent = b; vs.setAttribute('data-score', a + ':' + b); };
+  var box = h('div', '$a', null, sh.main); A.g = h('div', '$g', null, box); A.bar = InfoBar(box); A.bar.el.textContent = '';
+  A.quiet = function () { A.bar.el.textContent = ''; };
+  A.clear = function () { A.g.textContent = ''; fitCls(0); fitT = 0; A.keys = {}; A.stopTimer(); };
+  A.mark = function (ok) { if (ok) { A.ok++; A.streak++; A.best = Math.max(A.best, A.streak); sfx('correct'); } else { A.bad++; A.streak = 0; sfx('wrong'); } };
+  A.next = function (head, cls, body, fn, label) { A.nextFn = fn; A.bar.set(head, cls, body, { label: label || 'Next', act: 'next', fn: function () { if (A.over || A.nextFn !== fn) return; A.nextFn = null; A.quiet(); fn(); } }); };
+  /* one countdown at a time; it stands still while a card is being read */
+  var tmr = null; A.stopTimer = function () { tmr = null; };
+  A.timer = function (host, sec, fn) { var e = h('div', '$tm', null, host), i = h('i', null, null, e); tmr = { t: sec, n: sec, i: i, fn: fn }; return tmr; };
+  /* nothing may cover the Next button: when a card is taller than its space, the parts shrink in steps, and as a last step the space scrolls */
+  var fitT = 0, fitN = 0, fitH = 0, fitCls = function (n) { fitN = n; [1, 2, 3].forEach(function (i) { A.g.classList.toggle(P + 'f' + i, n >= i); }); };
+  A.fit = function () { var hh = A.g.clientHeight; if (Math.abs(hh - fitH) > 60) { fitH = hh; fitCls(0); } for (var i = 0; i < 3 && fitN < 3; i++) { var b = A.g.getBoundingClientRect(), t = 1e9, u = -1e9; [].forEach.call(A.g.children, function (c) { var r = c.getBoundingClientRect(); if (!r.height || getComputedStyle(c).position === 'absolute') return; t = Math.min(t, r.top); u = Math.max(u, r.bottom); }); if (u - t <= b.height + 1) break; fitCls(fitN + 1); } };
+  A.ticks = []; R.loop(function (dt) { if (A.over || !sh.started) return; fitT -= dt; if (fitT <= 0) { fitT = .12; A.fit(); } if (tmr) { tmr.t -= dt; tmr.i.style.width = clamp(tmr.t / tmr.n * 100, 0, 100) + '%'; if (tmr.t <= 0) { var f = tmr.fn; tmr = null; f(); } } for (var i = 0; i < A.ticks.length; i++) A.ticks[i](dt); });
+  /* the shared question card: cb(ok) after the player has read the explanation */
+  A.ask = function (host, o, cb) {
+    o = o || {}; var q = o.q || A.q(), done = false, ord = shuffle([0, 1, 2, 3].slice(0, q.options.length)); A.cur = q;
+    if (o.lead) h('div', '$say', o.lead, host); var card = h('div', '$qc', q.q, host); card.setAttribute('data-q', '1'); var op = h('div', '$op', null, host), bs = {};
+    ord.forEach(function (oi, n) { var b = h('button', '$btn', null, op); b.type = 'button'; h('i', null, String(n + 1), b); h('span', null, q.options[oi], b); b.setAttribute('data-o', oi); b.addEventListener('click', function () { pickO(oi); }); bs[oi] = b; A.keys[String(n + 1)] = function () { pickO(oi); }; });
+    var tm = o.time ? A.timer(host, o.time, function () { settle(-1); }) : null, t0 = 0, at = performance.now();
+    function pickO(oi) { if (done || A.over || bs[oi].classList.contains(P + 'gone')) return; settle(oi); }
+    function settle(oi) { if (done) return; done = true; A.stopTimer(); var ok = oi === q.answer; [0, 1, 2, 3].forEach(function (k) { delete A.keys[String(k + 1)]; }); bs[q.answer].classList.add(P + 'ok'); if (!ok && bs[oi]) bs[oi].classList.add(P + 'no'); A.mark(ok); var fast = (performance.now() - at) / 1000; if (o.now) o.now(ok, fast);
+      if (A.over) return; A.next(ok ? 'Correct.' : oi < 0 ? 'Out of time.' : 'Not quite.', ok ? '$good' : '$bad', q.explain || ('The answer: ' + q.options[q.answer] + '.'), function () { cb(ok, fast); }); }
+    A.hint = function () { return 'Rule out the answers that promise too much. ' + (q.explain ? 'Think about: ' + String(q.explain).split(/[.:,]/)[0].split(' ').slice(0, 4).join(' ') + '...' : ''); };
+    return { q: q, drop: function (n) { shuffle(ord.filter(function (x) { return x !== q.answer; })).slice(0, n).forEach(function (x) { bs[x].classList.add(P + 'gone'); bs[x].tabIndex = -1; }); }, tip: function (oi) { bs[oi].classList.add(P + 'tip'); }, wrong: function () { return pick(ord.filter(function (x) { return x !== q.answer && !bs[x].classList.contains(P + 'gone'); })); }, cancel: function () { done = true; A.stopTimer(); } };
+  };
+  A.end = function (win, line, why) {
+    if (A.over) return; A.over = true; A.stopTimer(); A.quiet();
+    var st = win ? starsFrom(A.bad, sh.hints, true) : 0; if (opts.duel) jingle(win ? 'victory' : 'defeat');
+    var res = sh.finish(win, { stars: st, correct: A.ok, wrong: A.bad, best: A.best, embedWin: 'YOU WIN', embedLose: riv.name.toUpperCase() + ' WINS', line: line, why: why || (win ? 'Right answers: ' + A.ok + ' of ' + (A.ok + A.bad) + '.' : 'You can ask for a rematch. It will be a different game.') });
+    if (res) { res.game = id; res.duelGame = id; }
+  };
+  sh.key({ '1': kf('1'), '2': kf('2'), '3': kf('3'), '4': kf('4'), ArrowLeft: kf('L'), ArrowRight: kf('R'), Enter: function () { var a = document.activeElement; if (a && a.tagName === 'BUTTON' && sh.ov.contains(a)) return a.click(); var b = A.bar.el.querySelector('[data-act=next]'); if (b) b.click(); else if (A.keys.E) A.keys.E(); }, ' ': function () { var a = document.activeElement; if (a && a.tagName === 'BUTTON' && sh.ov.contains(a)) return a.click(); if (A.keys.E) A.keys.E(); } });
+  function kf(k) { return function () { if (A.keys[k]) A.keys[k](); }; }
+  sh.debug({ game: id, A: A, state: function () { return { game: id, over: A.over, ok: A.ok, bad: A.bad, score: vs.getAttribute('data-score'), lv: lv }; }, answer: function () { return A.cur && A.cur.answer; }, info: function () { return A.dbg ? A.dbg() : null; } });
+  A.score(0, 0);
+  sh.intro(G.t, (opts.duel ? [riv.name + ' picks the game: ' + G.t + '.'] : []).concat(G.r), function () { G.f(A); });
+}
+
+/* ---------- 1 Signal Ladder */
+function gLadder(A) {
+  var N = 8, SAFE = { 0: 1, 3: 1, 6: 1 }, goal = [0, 4, 4, 5, 5, 6][A.lv], at = 0, miss = 0, used = {};
+  A.dbg = function () { return { at: at, goal: goal }; };
+  function draw() {
+    A.clear(); A.score(at, goal); var w = h('div', '$wrap', null, A.g), l = h('div', '$grow', null, w), lad = h('div', '$lad', null, w);
+    for (var i = 1; i <= N; i++) { var d = h('div', (SAFE[i] ? '$safe ' : '') + (i <= at ? '$don ' : '') + (i === at + 1 ? '$now ' : '') + (i === goal ? '$riv' : ''), null, lad); h('span', null, 'Rung ' + i, d); h('span', null, i === goal ? 'pass me' : SAFE[i] ? 'safe' : '', d); }
+    var K = A.ask(l, { lead: at >= goal ? 'You are past ' + A.riv.name + '. Bank it, or climb higher for more stars.' : 'Rung ' + (at + 1) + ' of ' + N + (miss ? '  -  last chance' : '') }, function (ok) {
+      if (ok) { at++; if (at >= N) return A.end(true, 'The top of the ladder: full signal.'); return draw(); }
+      miss++; var f = at >= 6 ? 6 : at >= 3 ? 3 : 0; if (at >= goal && f < goal) f = goal; at = f;
+      if (miss > 1) return A.end(at >= goal, 'You stopped at rung ' + at + '. ' + A.riv.name + ' reached ' + goal + '.'); draw(); });
+    var row = h('div', '$life', null, l);
+    [['filter', 'Filter: remove two', function () { K.drop(2); }], ['bit', 'Ask Bit', function () { var right = Math.random() < .85; K.tip(right ? K.q.answer : K.wrong()); A.sh.say(right ? 'I am fairly sure it is the marked one.' : 'Hmm. The marked one, I think. My signal is weak.'); }], ['swap', 'Swap question', function () { K.cancel(); draw(); }]].forEach(function (x) { if (used[x[0]]) return; var b = btn(x[1], '$cy', row, function () { if (A.nextFn) return; used[x[0]] = 1; b.disabled = true; x[2](); }); b.setAttribute('data-act', 'life-' + x[0]); });
+    if (at >= goal) btn('Bank and win', '$go', row, function () { if (!A.nextFn) { K.cancel(); A.end(true, 'You banked rung ' + at + '. ' + A.riv.name + ' reached ' + (goal - 0) + '.'); } }).setAttribute('data-act', 'bank');
+  }
+  goal = Math.max(1, goal); draw();
+}
+
+/* ---------- 2 Flash Cards */
+function gFlash(A) {
+  var mine = A.cards(6), his = 6, T = [0, 11, 10, 9, 8, 7][A.lv], t = T, run = false; A.dbg = function () { return { left: mine.length, his: his, term: mine[0] && mine[0][0], def: mine[0] && mine[0][1] }; };
+  A.ticks.push(function (dt) { if (!run) return; t -= dt; if (t <= 0) { t = T; if (Math.random() < A.ai + .25) { his--; sfx('tap'); A.score(6 - mine.length, 6 - his); if (his <= 0) { run = false; A.end(false, A.riv.name + ' cleared the last card first. You had ' + mine.length + ' left.'); } } } });
+  function draw() {
+    A.clear(); if (!mine.length) return A.end(true, 'Your stack is empty. ' + A.riv.name + ' still had ' + his + '.'); A.score(6 - mine.length, 6 - his);
+    var c = mine[0], fc = h('div', '$fc', null, A.g); for (var i = Math.min(3, mine.length - 1); i > 0; i--) { var s = h('div', '$stk', null, fc); s.style.transform = 'translate(' + i * 5 + 'px,' + i * 5 + 'px)'; }
+    var fi = h('div', '$fi', null, fc); h('div', '$ff', c[0], fi); h('div', '$ff $fb', c[1], fi);
+    var opts = shuffle([c].concat(A.others(c, 2))), op = h('div', '$op', null, A.g), dead = false; op.style.gridTemplateColumns = 'minmax(0,1fr)';
+    opts.forEach(function (o, n) { var b = h('button', '$btn', null, op); b.type = 'button'; h('i', null, String(n + 1), b); h('span', null, o[1], b); if (o === c) b.setAttribute('data-right', '1'); function go() { if (dead) return; dead = true; run = false; var ok = o === c; A.mark(ok); fi.classList.add(P + 'fl'); b.classList.add(P + (ok ? 'ok' : 'no')); mine.shift(); if (!ok) { mine.push(c); his--; A.score(6 - mine.length, 6 - his); if (his <= 0) return A.R.later(function () { A.end(false, A.riv.name + ' cleared the last card first. You had ' + mine.length + ' left.'); }, 900); } A.next(ok ? 'Got it.' : 'Back to the bottom.', ok ? '$good' : '$bad', c[0] + ': ' + c[1] + '.', draw); } b.addEventListener('click', go); A.keys[String(n + 1)] = go; });
+    A.hint = function () { return 'Say the meaning in your own words first, then look for it.'; }; run = true;
+  }
+  draw();
+}
+
+/* ---------- 3 Stick Draw */
+function gSticks(A) {
+  var C = { g: ['#3fbf7a', 1, 'Green'], b: ['#3f8ae0', 2, 'Blue'], o: ['#ffc21a', 3, 'Gold'], r: ['#e0303c', 2, 'Red'] }, bag = shuffle(['g', 'g', 'g', 'b', 'b', 'b', 'o', 'o', 'r', 'r']), used = {}, me = 0, he = 0, turn = 0;
+  A.dbg = function () { return { turn: turn, me: me, he: he }; };
+  function cup(lead, on) { A.clear(); A.score(me, he); h('div', '$say', lead, A.g); var c = h('div', '$cup', null, A.g); bag.forEach(function (k, i) { var s = h('button', '$stick' + (used[i] ? ' $used' : ''), String(i + 1), c); s.type = 'button'; s.setAttribute('data-stick', i); if (used[i]) { s.tabIndex = -1; s.disabled = true; } else if (on) s.addEventListener('click', function () { on(i, s); }); else s.disabled = true; }); h('div', '$rim', 'Luck of the draw', c); return c; }
+  function pull(c, i) { var s = c.querySelector('[data-stick="' + i + '"]'); s.style.setProperty('--c', C[bag[i]][0]); s.style.zIndex = 3; s.classList.add(P + 'up'); s.style.transform = 'translateY(-44px)'; used[i] = 1; sfx('tap'); }
+  function mine() { if (turn >= 5) return fin(); var c, lock = false; c = cup('Your draw, ' + (turn + 1) + ' of 5. Pull a stick.', function (i) { if (lock) return; lock = true; pull(c, i); var k = C[bag[i]]; A.R.later(function () { if (A.over) return; A.clear(); A.score(me, he); A.ask(A.g, { lead: k[2] + ' stick: ' + (bag[i] === 'r' ? '2 points, but a miss costs 1' : k[1] + (k[1] > 1 ? ' points' : ' point')) }, function (ok) { if (ok) me += k[1]; else if (bag[i] === 'r') me = Math.max(0, me - 1); his(); }); }, reduced() ? 150 : 650); }); A.keys.E = function () { var f = c.querySelector('button:not([disabled])'); if (f) f.click(); }; }
+  function his() { var free = bag.map(function (_, i) { return i; }).filter(function (i) { return !used[i]; }), i = pick(free), k = C[bag[i]], ok = Math.random() < A.ai + .1; var c = cup(A.riv.name + ' draws a stick...', null); A.R.later(function () { if (A.over) return; pull(c, i); if (ok) he += k[1]; else if (bag[i] === 'r') he = Math.max(0, he - 1); A.score(me, he); turn++; A.next(k[2] + ' stick. ' + A.riv.name + (ok ? ' gets it right.' : ' gets it wrong.'), ok ? '$bad' : '$good', 'You ' + me + ', ' + A.riv.name + ' ' + he + '.', mine); }, reduced() ? 100 : 600); }
+  function fin() { if (me === he) { A.clear(); return A.ask(A.g, { lead: 'A tie! One last question decides it.' }, function (ok) { if (ok) me++; else he++; A.score(me, he); A.end(ok, 'Final score ' + me + ' to ' + he + '.'); }); } A.end(me > he, 'Final score ' + me + ' to ' + he + '.'); }
+  mine();
+}
+
+/* ---------- 4 Memory Match */
+function gMemory(A) {
+  var cs = A.cards(5), list = shuffle(cs.reduce(function (a, c, i) { return a.concat([{ p: i, t: c[0], tt: 1 }, { p: i, t: c[1] }]); }, [])), el = [], open = [], me = 0, he = 0, busy = false, know = {}, seen = .3 + A.lv * .1;
+  A.dbg = function () { return { list: list.map(function (x) { return [x.p, x.own || 0]; }), busy: busy, me: me, he: he }; }; A.hint = function () { return 'Terms are blue, meanings are black. Remember where the short words were.'; };
+  var top = h('div', '$say', 'Your turn: turn over two cards.', A.g), g = h('div', '$mem', null, A.g);
+  list.forEach(function (x, i) { var b = h('button', '$mc', '?', g); b.type = 'button'; b.setAttribute('data-card', i); b.addEventListener('click', function () { flip(i); }); el.push(b); });
+  function show(i) { el[i].textContent = list[i].t; el[i].className = cx('$mc $op1' + (list[i].tt ? ' $tt' : '')); if (Math.random() < seen) know[i] = 1; } function hide(i) { el[i].textContent = '?'; el[i].className = cx('$mc'); }
+  function own(i, w) { list[i].own = w; el[i].classList.add(P + (w === 1 ? 'mine' : 'his')); el[i].disabled = true; }
+  function flip(i) { if (busy || A.over || A.nextFn || list[i].own || open.indexOf(i) >= 0) return; sfx('tap'); show(i); open.push(i); if (open.length < 2) return; busy = true; var a = open[0], b = open[1], ok = list[a].p === list[b].p && a !== b; open = [];
+    if (ok) { own(a, 1); own(b, 1); me++; A.mark(true); A.score(me, he); var c = cs[list[a].p]; if (me >= 3) return A.next('Pair!', '$good', c[0] + ': ' + c[1] + '.', function () { A.end(true, 'Pairs: ' + me + ' to ' + he + '.'); }); A.next('Pair! Go again.', '$good', c[0] + ': ' + c[1] + '.', function () { busy = false; }); }
+    else { if (list[a].tt !== list[b].tt) A.bad++; A.next('No pair.', '$soft', 'Remember them. ' + A.riv.name + ' is next.', function () { hide(a); hide(b); rival(); }); } }
+  function rival() { busy = true; top.textContent = A.riv.name + ' is choosing...'; var free = list.map(function (_, i) { return i; }).filter(function (i) { return !list[i].own; }), pairs = [], a, b; free.forEach(function (i) { free.forEach(function (j) { if (i < j && list[i].p === list[j].p && know[i] && know[j]) pairs.push([i, j]); }); });
+    if (pairs.length) { a = pairs[0][0]; b = pairs[0][1]; } else { a = pick(free); var m = free.filter(function (j) { return j !== a && list[j].p === list[a].p && know[j]; })[0]; b = m != null ? m : pick(free.filter(function (j) { return j !== a; })); }
+    A.R.later(function () { show(a); sfx('tap'); A.R.later(function () { show(b); sfx('tap'); A.R.later(function () { if (A.over) return; if (list[a].p === list[b].p) { own(a, 2); own(b, 2); he++; A.score(me, he); if (he >= 3) return A.next(A.riv.name + ' has three pairs.', '$bad', '', function () { A.end(false, 'Pairs: ' + me + ' to ' + he + '.'); }); A.next(A.riv.name + ' finds a pair and goes again.', '$bad', cs[list[a].p][0] + ': ' + cs[list[a].p][1] + '.', rival); } else A.next(A.riv.name + ' finds no pair.', '$soft', 'Your turn.', function () { hide(a); hide(b); busy = false; top.textContent = 'Your turn: turn over two cards.'; }); }, 500); }, 700); }, 600); }
+}
+
+/* ---------- 5 True or Fake */
+function gTruth(A) {
+  var cs = A.cards(12), n = 0, me = 0, he = 0; A.dbg = function () { return { n: n, tru: cur && cur.tru }; }; var cur = null;
+  function draw() {
+    A.clear(); A.score(me, he); if (n >= 8 && me !== he) return A.end(me > he, 'Final score ' + me + ' to ' + he + '.'); if (n >= cs.length) return A.end(true, 'A draw after ' + n + ' cards. The referee gives it to you.');
+    var c = cs[n], tru = Math.random() < .5, o = tru ? c : A.others(c, 1)[0], dead = false; cur = { tru: tru }; n++;
+    h('div', '$say', n > 8 ? 'Extra card: next lead wins' : 'Card ' + n + ' of 8', A.g); var s = h('div', '$st', null, A.g); h('b', null, c[0], s); h('span', null, o[1] + '.', s); s.setAttribute('data-true', tru ? 1 : 0); A.timer(A.g, 17 - A.lv * 1.5, function () { go(null); });
+    var r = h('div', '$tf', null, A.g); btn('Fake', '$dng', r, function () { go(false); }).setAttribute('data-act', 'fake'); btn('True', '$grn', r, function () { go(true); }).setAttribute('data-act', 'true'); A.keys.L = function () { go(false); }; A.keys.R = function () { go(true); };
+    var sx = null, dx = 0; s.addEventListener('pointerdown', function (e) { sx = e.clientX; dx = 0; try { s.setPointerCapture(e.pointerId); } catch (x) { /* ignore */ } }); s.addEventListener('pointermove', function (e) { if (sx == null || dead) return; dx = e.clientX - sx; s.style.transform = 'translateX(' + dx + 'px) rotate(' + dx * .02 + 'deg)'; }); ['pointerup', 'pointercancel'].forEach(function (v) { s.addEventListener(v, function () { if (sx == null) return; sx = null; if (!dead && Math.abs(dx) > 70) go(dx > 0); else s.style.transform = ''; }); });
+    function go(v) { if (dead || A.over) return; dead = true; A.stopTimer(); s.style.transform = ''; var ok = v === tru, h2 = Math.random() < A.ai + .1; A.mark(ok); if (ok) me++; if (h2) he++; A.score(me, he); s.style.borderColor = ok ? '#1f8a52' : '#d63a4a'; A.next((v === null ? 'Out of time. ' : ok ? 'Right. ' : 'No. ') + 'It was ' + (tru ? 'true.' : 'fake.'), ok ? '$good' : '$bad', c[0] + ': ' + c[1] + '. ' + A.riv.name + (h2 ? ' was right.' : ' was wrong.'), draw); }
+    A.hint = function () { return 'Cover the meaning and say your own. Does it match?'; };
+  }
+  draw();
+}
+
+/* ---------- 6 Firewall Tug */
+function gTug(A) {
+  var pos = 0, T = [0, 17, 15.5, 14, 12.5, 11][A.lv], t = T, run = false, vis = 0; A.dbg = function () { return { pos: pos, run: run }; };
+  var c = document.createElement('canvas'), W = 260, H = 58; c.width = W; c.height = H; c.className = P + 'cv'; c.style.width = 'min(620px,100%)'; var x = c.getContext('2d'); x.imageSmoothingEnabled = false;
+  function man(X, spr, fl, pull) { if (spr && spr.width) { var z = 40; x.save(); x.translate(X, 0); if (fl) x.scale(-1, 1); x.drawImage(spr, -z / 2, 12 + pull, z, z); x.restore(); } else { x.fillStyle = fl ? '#ff6a7a' : '#5ae0ff'; x.fillRect(X - 7, 22 + pull, 14, 14); x.fillRect(X - 5, 36 + pull, 10, 14); } }
+  var malEl = A.riv.mal ? spriteEl(A.riv.mal, '', 40) : null;
+  function paint() { x.clearRect(0, 0, W, H); x.fillStyle = '#4a3a2c'; x.fillRect(0, 50, W, 8); x.fillStyle = '#6a5440'; for (var i = 0; i < W; i += 7) x.fillRect(i, 50, 4, 2); var m = W / 2, u = 10; [[-5, '#3fbf7a'], [5, '#ff4a5a']].forEach(function (q) { x.fillStyle = q[1]; x.fillRect(m + q[0] * u - 1, 44, 3, 14); }); var X = m - vis * u, w = reduced() ? 0 : Math.round(Math.sin(performance.now() / 160)); x.fillStyle = '#7a4c24'; x.fillRect(X - 74, 34, 148, 3); x.fillStyle = '#d8a860'; for (i = -74; i < 74; i += 4) x.fillRect(X + i, 34, 2, 3); x.fillStyle = '#ffe14a'; x.fillRect(X - 1, 30, 3, 14); x.fillStyle = '#ff5a3a'; x.fillRect(X + 2, 30, 8, 6); man(X - 84, A.hero.sprite, false, w); if (malEl && malEl.width) { x.drawImage(malEl, X + 64, 10 - w, 40, 40); } else man(X + 84, A.riv.sprite, false, -w); }
+  A.ticks.push(function (dt) { vis += (pos - vis) * Math.min(1, dt * 5); paint(); if (!run) return; t -= dt; if (t <= 0) { t = T; move(-1); if (!A.over) { sfx('tap'); say.textContent = A.riv.name + ' pulls!'; } } });
+  var say = null;
+  function move(d) { pos = clamp(pos + d, -5, 5); A.score(Math.max(0, pos), Math.max(0, -pos)); if (pos >= 5) { run = false; A.R.later(function () { A.end(true, 'Over the line. ' + A.riv.name + ' lets go of the rope.'); }, 700); return true; } if (pos <= -5) { run = false; A.R.later(function () { A.end(false, A.riv.name + ' pulls the flag over.'); }, 700); return true; } }
+  function draw() { if (A.over || Math.abs(pos) >= 5) return; A.clear(); A.g.appendChild(c); say = h('div', '$say', pos > 0 ? 'You are winning. Keep pulling.' : pos < 0 ? 'Hold on. The rope is slipping.' : 'Pull!', A.g); run = true; t = Math.max(t, 6); A.ask(A.g, { now: function (ok, f) { run = false; if (move(ok ? (f < 6 ? 2 : 1) : -1)) { A.nextFn = null; } } }, function () { if (Math.abs(pos) < 5) draw(); }); }
+  A.score(0, 0); draw();
+}
+
+/* ---------- 7 Decrypt */
+function gDecrypt(A) {
+  var ws = A.cards(24).filter(function (c) { var l = c[0].replace(/[^A-Za-z]/g, ''); return /^[A-Za-z \-]+$/.test(c[0]) && l.length >= 4 && c[0].length <= 17; }).slice(0, 3), n = 0, won = 0, lost = 0, cur = null; A.dbg = function () { return cur; };
+  function draw() {
+    A.clear(); A.score(won, lost); if (won >= 2 || lost >= 2 || n >= ws.length) return A.end(won > lost, 'Words solved: ' + won + ' of ' + (won + lost) + '.');
+    var c = ws[n++], W = c[0].toUpperCase(), got = {}, bad = 0, dead = false; cur = { word: W, bad: 0 };
+    var s = h('div', '$qc', c[1] + '.', A.g), wd = h('div', '$wd', null, A.g), hp = h('div', '$say', '', A.g), kb = h('div', '$kb', null, A.g), bs = {};
+    'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach(function (l) { var b = btn(l, '', kb, function () { go(l); }); b.setAttribute('data-l', l); bs[l] = b; });
+    function paint() { wd.textContent = ''; W.split('').forEach(function (l) { h('i', l === ' ' ? '$sp' : null, l === ' ' ? '' : l === '-' ? '-' : got[l] || dead ? l : '', wd); }); hp.textContent = 'Word ' + n + ' of 3  -  wrong letters left: ' + (6 - bad); }
+    function go(l) { if (dead || got[l] || bs[l].disabled) return; bs[l].disabled = true; got[l] = 1; if (W.indexOf(l) >= 0) { bs[l].classList.add(P + 'ok'); if (W.replace(/[^A-Z]/g, '').split('').every(function (q) { return got[q]; })) { dead = true; won++; A.mark(true); paint(); A.score(won, lost); return A.next('Decrypted.', '$good', c[0] + ': ' + c[1] + '.', draw); } } else { bad++; cur.bad = bad; bs[l].classList.add(P + 'no'); sfx('wrong'); if (bad >= 6) { dead = true; lost++; A.mark(false); paint(); A.score(won, lost); return A.next('Locked out.', '$bad', 'It was ' + c[0] + ': ' + c[1] + '.', draw); } } paint(); }
+    cur.go = go; A.hint = function () { var m = shuffle(W.replace(/[^A-Z]/g, '').split('').filter(function (q) { return !got[q]; }))[0]; return m ? 'Try the letter ' + m + '.' : 'Almost there.'; }; paint();
+  }
+  A.R.on(window, 'keydown', function (e) { if (cur && cur.go && A.sh.started && !A.over && !A.nextFn && /^[a-z]$/i.test(e.key) && !e.ctrlKey && !e.metaKey) { e.stopImmediatePropagation(); cur.go(e.key.toUpperCase()); } }, true);
+  if (ws.length < 3) return gLadder(A); draw();
+}
+
+/* ---------- 8 Grid Claim */
+function gGrid(A) {
+  var L = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]], b = [0, 0, 0, 0, 0, 0, 0, 0, 0], qq = b.map(function () { return A.q(); }); A.dbg = function () { return { b: b.slice() }; };
+  var has = function (w) { return L.some(function (l) { return l.every(function (i) { return b[i] === w; }); }); }, cnt = function (w) { return b.filter(function (x) { return x === w; }).length; }, free = function () { return b.map(function (_, i) { return i; }).filter(function (i) { return !b[i]; }); };
+  function finish() { if (has(1)) return A.end(true, 'Three in a row!'), true; if (has(2)) return A.end(false, A.riv.name + ' has three in a row.'), true; if (!free().length) return A.end(cnt(1) >= cnt(2), 'No line. Squares: ' + cnt(1) + ' to ' + cnt(2) + '.'), true; return false; }
+  function draw() { if (finish()) return; A.clear(); A.score(cnt(1), cnt(2)); h('div', '$say', 'Pick a square to claim.', A.g); var g = h('div', '$ttt', null, A.g); b.forEach(function (v, i) { var s = h('button', '$cell' + (v === 1 ? ' $mine' : v === 2 ? ' $his' : ''), v === 1 ? 'YOURS' : v === 2 ? A.riv.name.toUpperCase() : (qq[i].topic || 'Square ' + (i + 1)), g); s.type = 'button'; s.setAttribute('data-cell', i); if (v) s.disabled = true; else s.addEventListener('click', function () { sfx('tap'); ask(i); }); }); A.hint = function () { return 'The middle square is part of four lines.'; }; }
+  function ask(i) { A.clear(); A.ask(A.g, { q: qq[i], lead: 'For square ' + (i + 1) }, function (ok) { if (ok) b[i] = 1; else qq[i] = A.q(); A.score(cnt(1), cnt(2)); if (ok && finish()) return; rival(); }); }
+  function best(w) { return free().filter(function (i) { b[i] = w; var r = has(w); b[i] = 0; return r; })[0]; }
+  function rival() { var f = free(); if (!f.length) return draw(); var i = best(2); if (i == null && Math.random() < .35 + A.lv * .12) i = best(1); if (i == null) i = b[4] ? pick(f) : Math.random() < .5 ? 4 : pick(f); var ok = Math.random() < A.ai + .1; if (ok) b[i] = 2; draw0(i, ok); }
+  function draw0(i, ok) { A.clear(); A.score(cnt(1), cnt(2)); var g = h('div', '$ttt', null, A.g); b.forEach(function (v, k) { h('div', '$cell' + (v === 1 ? ' $mine' : v === 2 ? ' $his' : ''), v === 1 ? 'YOURS' : v === 2 ? A.riv.name.toUpperCase() : '', g); }); A.next(A.riv.name + (ok ? ' claims square ' : ' misses on square ') + (i + 1) + '.', ok ? '$bad' : '$good', '', draw); }
+  draw();
+}
+
+/* ---------- 9 Packet Wheel */
+function gWheel(A) {
+  var S = [10, 30, 20, 'x2', 15, 40, 20, 'LEAK'], COL = ['#3f8ae0', '#8a5ad0', '#2f9a8a', '#ffc21a', '#3f8ae0', '#e0703a', '#2f9a8a', '#c0303c'], me = 0, he = 0, pot = 0, ang = 0; A.dbg = function () { return { me: me, he: he, pot: pot }; };
+  var c = document.createElement('canvas'), Z = 128; c.width = c.height = Z; c.className = P + 'cv'; c.style.width = c.style.height = 'min(230px,54vh)'; var x = c.getContext('2d');
+  function paint() { x.clearRect(0, 0, Z, Z); var m = Z / 2, n = S.length; for (var y = 0; y < Z; y++) for (var X = 0; X < Z; X++) { var dx = X - m + .5, dy = y - m + .5, r = Math.sqrt(dx * dx + dy * dy); if (r > 60) continue; if (r > 57) { x.fillStyle = '#23263a'; x.fillRect(X, y, 1, 1); continue; } var a = (Math.atan2(dy, dx) - ang + Math.PI * 2.5) % (Math.PI * 2); if (a < 0) a += Math.PI * 2; var k = Math.floor(a / (Math.PI * 2) * n) % n, e = (a / (Math.PI * 2) * n) % 1; x.fillStyle = r < 9 ? '#fbfbf4' : e < .03 || e > .97 ? '#23263a' : COL[k]; x.fillRect(X, y, 1, 1); }
+    x.font = '16px VT323,monospace'; x.textAlign = 'center'; x.textBaseline = 'middle'; for (var i = 0; i < n; i++) { var t = ang - Math.PI / 2 + (i + .5) / n * Math.PI * 2; x.fillStyle = '#ffffff'; x.fillText(String(S[i]), m + Math.cos(t) * 39, m + Math.sin(t) * 39); } x.fillStyle = '#ffe14a'; for (i = 0; i < 8; i++) x.fillRect(m - 8 + i, i, 16 - i * 2, 1); }
+  function land() { var n = S.length, a = ((-ang) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2); return S[Math.floor(a / (Math.PI * 2) * n) % n]; }
+  function view(t) { A.clear(); A.score(me, he); var w = h('div', '$wrap', null, A.g); w.style.alignItems = 'center'; var l = h('div', null, null, w); l.style.flex = '0 0 42%'; l.appendChild(c); var r = h('div', '$grow', null, w); h('div', '$say', t, r); return r; }
+  function turn() { paint(); var r = view('Banked: ' + me + ' of 100.  In the pot: ' + pot + '.'), row = h('div', '$life', null, r), lock = false; A.hint = function () { return 'A pot is only yours once it is banked.'; };
+    var s = btn(pot ? 'Spin again' : 'Spin the wheel', '$go', row, function () { if (lock) return; lock = true; spin(r); }); s.setAttribute('data-act', 'spin'); s.style.minHeight = '54px'; s.style.fontSize = '22px'; A.keys.E = function () { s.click(); }; if (pot) btn('Bank ' + pot, '$cy', row, function () { if (lock) return; lock = true; me += pot; pot = 0; A.score(me, he); if (me >= 100) return A.end(true, 'You banked ' + me + ' points.'); rival(); }).setAttribute('data-act', 'bank'); }
+  function spin(r) { r.textContent = ''; h('div', '$say', 'Round it goes...', r); var from = ang, to = ang + Math.PI * 2 * (reduced() ? 0 : 3) + Math.random() * Math.PI * 2, t = 0, D = reduced() ? .1 : 1.9, last = null, done = false; A.ticks = [function (dt) { if (done) return; t = Math.min(D, t + dt); var k = 1 - Math.pow(1 - t / D, 3); ang = from + (to - from) * k; paint(); var v = Math.floor(ang / (Math.PI / 4)); if (v !== last && k < .97) { last = v; sfx('blip'); } if (t >= D) { done = true; A.ticks = []; ang %= Math.PI * 2; A.R.later(function () { hit(land()); }, 350); } }]; }
+  function hit(v) { if (A.over) return; if (v === 'LEAK') { var had = pot; pot = Math.floor(pot / 2); sfx('wrong'); view('LEAK!'); return A.next('A leak!', '$bad', had ? 'Half the pot is gone.' : 'Luckily the pot was empty.', turn); } A.clear(); A.score(me, he); A.ask(A.g, { lead: v === 'x2' ? 'Double the pot' + (pot ? '' : ' (empty pot: worth 25)') : 'Worth ' + v + ' points' }, function (ok) { if (ok) { pot = v === 'x2' ? (pot ? pot * 2 : 25) : pot + v; turn(); } else { pot = 0; rival(); } }); }
+  function rival() { var g = 0, k = 1 + (Math.random() < .5 ? 1 : 0); for (var i = 0; i < k; i++) { if (Math.random() < A.ai + .14) g += pick([10, 15, 20, 20, 30]); else { g = 0; break; } } he += g; view(A.riv.name + ' spins.'); A.score(me, he); A.next(A.riv.name + (g ? ' banks ' + g + '.' : ' misses and banks nothing.'), g ? '$bad' : '$good', 'You ' + me + ', ' + A.riv.name + ' ' + he + '.', function () { if (he >= 100) return A.end(false, A.riv.name + ' reached ' + he + ' first. You had ' + me + '.'); turn(); }); }
+  turn();
+}
+
+/* ---------- 10 Packet Catch */
+function gRain(A) {
+  var cs = A.cards(16), n = 0, got = 0, miss = 0, lane = 1, bx = 1, W = 300, H = 118, run = false, y = 0, set = null, fall = [0, 7.4, 6.8, 6.2, 5.7, 5.2][A.lv], fast = 1; A.dbg = function () { return { lane: lane, right: set && set.i, run: run, got: got, miss: miss }; };
+  var top = h('div', '$qc', '', A.g), w = h('div', null, null, A.g); w.style.cssText = 'position:relative;flex:1 1 auto;min-height:120px;overflow:hidden;border:2px solid #4c5ec4;border-radius:6px;background:#101638;touch-action:none;cursor:pointer';
+  var lanes = [0, 1, 2].map(function (i) { var d = h('div', null, null, w); d.style.cssText = 'position:absolute;top:0;bottom:0;left:' + i * 33.333 + '%;width:33.333%;' + (i ? 'border-left:2px dashed #343f80;' : ''); d.setAttribute('data-lane', i); return d; });
+  var pk = [0, 1, 2].map(function (i) { var d = h('div', null, null, w); d.style.cssText = 'position:absolute;left:calc(' + i * 33.333 + '% + 4%);width:25.3%;height:44px;display:flex;align-items:center;justify-content:center;text-align:center;background:#ffe14a;color:#23263a;border:3px solid #b8860a;border-radius:6px;font-size:18px;line-height:1;padding:0 4px;will-change:transform'; return d; });
+  var bit = h('div', null, null, w); bit.style.cssText = 'position:absolute;bottom:4px;width:33.333%;height:34px;display:flex;justify-content:center;transition:left .12s linear'; var bf = h('span', '$bface', null, bit); bf.style.transform = 'scale(1.6)'; bf.style.marginTop = '8px';
+  function mv(i) { if (A.nextFn) return; i = clamp(i, 0, 2); if (i === lane && run && y > .1) fast = 3.4; lane = i; bit.style.left = i * 33.333 + '%'; } mv(1); fast = 1;
+  w.addEventListener('pointerdown', function (e) { var r = w.getBoundingClientRect(); mv(Math.floor((e.clientX - r.left) / r.width * 3)); }); 
+  function wave() { if (got >= 6) return A.end(true, 'Six packets caught.'); if (miss >= 3) return A.end(false, 'Three packets got past you. Caught: ' + got + ' of 6.'); var c = cs[n++ % cs.length], o = shuffle([c].concat(A.others(c, 2, function (d) { return d[0].length < 20; }))); set = { c: c, i: o.indexOf(c) }; top.textContent = c[1] + '.'; o.forEach(function (q, i) { pk[i].textContent = q[0]; pk[i].style.background = '#ffe14a'; }); y = 0; fast = 1; run = true; A.keys.L = function () { mv(lane - 1); }; A.keys.R = function () { mv(lane + 1); }; A.keys['1'] = function () { mv(0); }; A.keys['2'] = function () { mv(1); }; A.keys['3'] = function () { mv(2); }; A.keys.E = function () { fast = 3.4; }; A.hint = function () { return 'Tap the same lane again to drop the packets faster.'; }; }
+  A.ticks.push(function (dt) { var hh = w.clientHeight; if (run) { y += dt / fall * fast; if (y >= 1) { y = 1; run = false; land(); } } pk.forEach(function (p) { p.style.transform = 'translateY(' + Math.round(-48 + y * (hh - 40)) + 'px)'; }); });
+  function land() { var ok = lane === set.i; A.mark(ok); if (ok) got++; else miss++; A.score(got, miss); pk[set.i].style.background = '#7ae0a0'; if (!ok) pk[lane].style.background = '#ff9aa4'; A.next(ok ? 'Caught.' : 'Missed.', ok ? '$good' : '$bad', set.c[0] + ': ' + set.c[1] + '.' + (ok ? '' : '  Misses: ' + miss + ' of 3.'), wave); }
+  A.score(0, 0); wave();
+}
+
+  window.NSGames = window.NSGames || {}; window.NS_DUELS = {};
+  Object.keys(GAMES).forEach(function (k) { window.NS_DUELS[k] = { title: GAMES[k].t, desc: GAMES[k].d }; window.NSGames['nd_' + k] = { start: function (o) { o = Object.assign({}, o || {}); o.game = k; return start(o); } }; });
+})();
+
+/* ---- pd3_encounters.js ---- */
+/* Polish pack: (1) netrunner duels draw one of the net-duel games (pd2) like a shuffled deck, with questions and terms only from chapters already taught;
+ * (2) wild malware can jump out anywhere on a road, counted by steps, with a safe distance after each fight; (3) the page settles after a phone is turned. */
+(function () { /* iPhones announce a turn before the page has its new size: keep checking, and tell every listener once it has really changed */
+  let k = ''; const sig = () => { const s = document.getElementById('stage'), r = s ? s.getBoundingClientRect() : { width: 0, height: 0 }; return [innerWidth, innerHeight, Math.round(r.width), Math.round(r.height), getComputedStyle(document.documentElement).getPropertyValue('--sl')].join(); };
+  const fire = () => window.dispatchEvent(new Event('resize')); k = sig();
+  setInterval(() => { const n = sig(); if (n === k) return; k = n; fire(); setTimeout(fire, 350); }, 250);
+  const turned = () => [120, 400, 900, 1600].forEach(t => setTimeout(() => { k = sig(); fire(); }, t)); window.addEventListener('orientationchange', turned); if (window.screen && screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener('change', turned);
+})();
+(window.NS_PACKS = window.NS_PACKS || []).push(function polishEncounters() {
+  const PO = window.NS_POLISH, DK = window.NS_DECK, ND = window.NS_DUELS; if (!T1 || !DK || !ND) { PO.missed.push('encounters'); return; }
+  // ---------------------------------------------------------------- what has been taught
+  const pad = n => (n < 10 ? '0' : '') + n, poolKey = n => ['t1c', 't2c', 't3c', 't4c'].map(k => k + pad(n)).find(k => T1Q[k]);
+  const lastCh = () => { const q = qState(); return q.ch ? q.ch.id : T1.length; };
+  const taught = () => { const n = lastCh(); return Math.max(1, !qState().ch || st.flags['lesson_' + n] ? n : n - 1); };
+  const topic = n => { const c = chOf(n); return c ? c.title : 'Basics'; };
+  const seen = [];   // the last questions, so they do not come back too soon
+  PO.taught = taught;
+  PO.pool = function (n) { // about half from the last two chapters, the rest from everything since chapter 1
+    n = n || taught(); const a = [], b = []; for (let k = 1; k <= n; k++) (T1Q[poolKey(k)] || []).forEach(q => (k > n - 2 ? a : b).push(Object.assign({ topic: topic(k), ch: k }, q)));
+    shuf(a); shuf(b); const m = Math.min(a.length, b.length ? 14 : 24), list = a.slice(0, m).concat(b.slice(0, 30 - m)), fresh = list.filter(q => seen.indexOf(q.q) < 0); const out = shuf(fresh.length >= 14 ? fresh : list); out.slice(0, 10).forEach(q => seen.push(q.q)); while (seen.length > 60) seen.shift(); return out; };
+  PO.deck = function (n) { n = n || taught(); const a = [], b = []; for (let k = 1; k <= n; k++) (DK[k] || []).forEach(c => (k > n - 4 ? a : b).push(c)); shuf(b); return shuf(a.concat(b.slice(0, 24))); };
+  const level = n => Math.max(1, Math.min(5, 1 + Math.floor((n - 1) / 11)));
+  const heroFace = () => { const h = heroSpr[st.hero] || heroSpr.boy, d = h && h.idle && h.idle.right; return { name: nm(), sprite: d && d.width ? d : null }; };
+  window.NS_DUEL_DATA = () => ({ questions: PO.pool(), deck: PO.deck(), hero: heroFace() });
+
+  // ---------------------------------------------------------------- duels: every game once before any comes back
+  const IDS = Object.keys(ND), bag = () => { let b = (st.ndBag || []).filter(k => ND[k]); if (!b.length) { b = shuf(IDS.slice()); if (b[0] === st.ndLast) b.push(b.shift()); } return b; };
+  const clash0 = duelRun;    // the card battle: Rook's lesson in chapter 2 stays as it is; later it is one more game in the deck
+  const easy = { grid: 1, ladder: 1, truth: 1 };
+  PO.nextDuel = () => bag()[0];
+  duelRun = function (n, practice) {
+    if (!practice && isDef(n.duel)) return;   // already won: never pays twice
+    const N = lastCh(); if (n.name === 'Rook' && N === 2 && !practice) return clash0(n, practice);
+    if (st.quizDuels) return play(n, practice, 'ladder');
+    if (N >= 4 && !practice && gameApi('signal') && rnd() < 1 / 11) return clash0(n, practice);
+    const b = bag(), k = b.shift(); st.ndBag = b; st.ndLast = k; play(n, practice, k); };
+  function play(n, practice, k) {
+    const d = n.duel, N = taught(), hs = heroSpr[n.hk || n.name], f = hs && hs.idle && hs.idle.left; wlock = true; busy = true; stopInput(); battleAudio('quiz_duel', 300); let ended = false;
+    const o = { duel: true, level: level(N), rival: { name: n.name, sprite: f && f.width ? f : (n.spr && n.spr.left && n.spr.left[0]) }, hero: heroFace(), questions: PO.pool(N), deck: PO.deck(N), network: practice ? 'Practice duel' : 'Duel on ' + scn.name,
+      onEnd: r => { if (ended) return; ended = true; r = r || {}; busy = false; wlock = false; cooldown = 10; walked = 0; t1.last = null; audioHere(); st.ok += r.correct || 0; st.bad += r.wrong || 0; duelDone(n, !!r.win, r.correct || 0, practice); } };
+    t1.last = { name: 'nd_' + k, opts: o }; try { gameApi('nd_' + k).start(o); } catch (e) { console.error(e); busy = false; wlock = false; t1.last = null; audioHere(); say('That duel failed to start'); } }
+  // people used to announce "three questions": now they only challenge you, and the game is a surprise
+  const OLD = /question|Answer two|Packet Clash|[Ss]ame rules|quiz everyone/;
+  const clean = l => { const o = (l || []).filter(x => !OLD.test(typeof x === 'string' ? x : x.t)); return o; };
+  duelIntro = function (n) { if (isDef(n.duel)) return; const d = n.duel, tut = n.name === 'Rook' && lastCh() === 2; if (tut) return speak(n.name, n.tries > 0 ? (d.again || ['Back for a rematch?']) : d.intro, () => duelRun(n, false));
+    const l = n.tries > 0 ? clean(d.again).concat(clean(d.again).length ? [] : ['Back for a rematch?']) : clean(d.intro); if (!l.length) l.push('Hold on, traveller!'); l.push(pickOf(['Let us see what you have learned. My turn to pick the game!', 'A duel! I will pick a game, you try to beat me.', 'Everything you have been taught so far. One duel. Ready?'])); speak(n.name, l, () => duelRun(n, false)); };
+  const why0 = duelDone; duelDone = function (n, win, right, practice) { return why0(n, win, right, practice); };
+
+  // some of the games also suit a fight with malware, so hunts vary more
+  const hp0 = huntPool; huntPool = function (kind) { const a = hp0(kind).slice(), n = lastCh(); if (n >= 3) { a.push('nd_tug'); if (['worm', 'virus', 'botnet', 'injector', 'sniffer'].indexOf(kind) >= 0) a.push('nd_rain'); if (['ransomware', 'rootkit', 'collider', 'obfuscator', 'lurker'].indexOf(kind) >= 0) a.push('nd_decrypt'); if (['phish', 'trojan', 'doppel', 'mimic', 'spyware'].indexOf(kind) >= 0) a.push('nd_truth'); } return a; };
+  IDS.forEach(k => { PGAMES['nd_' + k] = [ND[k].title, 'worm', 'Duel game: ' + ND[k].desc]; });
+
+  // ---------------------------------------------------------------- wild malware, by steps
+  let walked = 0, lx = 0, ly = 0, lm = null, need = 0; const GAP = [700, 1200];         // at least 700 px of walking after a fight, then the odds rise
+  const rate = () => (st.wild === 0 ? 0 : st.wild === 1 ? .5 : 1);
+  const wildHere = () => scn && !scn.indoor && scn.kind === 'route' && scn.enc && scn.enc.length && !scn.noWild && lastCh() >= 3;
+  const nearExit = () => (scn.exits || []).some(e => { const m = (e.a + e.b) / 2, x = e.side === 'e' ? scn.w : e.side === 'w' ? 0 : m, y = e.side === 'n' ? 0 : e.side === 's' ? scn.h : m; return Math.hypot(pl.x - x, pl.y - y) < 70; });
+  const nearWork = () => scn.npcs.some(n => !n.off && (n.duel ? !isDef(n.duel) && Math.hypot(n.x - pl.x, n.y - pl.y) < (n.duel.range || 110) + 24 : n.name && Math.hypot(n.x - pl.x, n.y - pl.y) < 34)) || (scn.clues || []).some(c => Math.hypot(c.x - pl.x, c.y - pl.y) < 40);
+  const LINES = [k => k + '! It followed our signal.', k => 'Something in the static... ' + k + '!', k => 'Careful! ' + k + ' on this road.', k => k + ' is scanning us. Not today.', k => 'My sensors just jumped. ' + k + '!'];
+  function wild() { const q = pickEnc({ kind: 'grass' }); AU('sfx', 'encounter'); walked = 0; need = 0; stopInput(); burst();
+    speak('Bit', [pickOf(LINES)(q[1])], () => hunt(q[0], q[1], scn.name, PO.pool(), r => { walked = 0; if (r.win) { st.wins++; addXP(12 + 4 * (r.stars || 0)); qSync(true); } else { save(); say('It got away'); } })); }
+  let fl = 0; const burst = () => { if (st.motion) fl = performance.now(); };
+  function step() { if (scn !== lm) { lm = scn; lx = pl.x; ly = pl.y; walked = Math.min(walked, 200); return; } const d = Math.hypot(pl.x - lx, pl.y - ly); if (d < 1) return; lx = pl.x; ly = pl.y; if (d > 30) return; if (!wildHere() || !rate()) return; const was = walked; walked += d * rate(); if (cooldown > 0 || walked < GAP[0]) return; if (!need) need = GAP[0] + rnd() * (GAP[1] - GAP[0]) * 1.6; if (walked < need || Math.floor(was / 22) === Math.floor(walked / 22)) return; if (nearExit() || nearWork() || ds || sceneQ.length || zoneNow()) return; wild(); }
+  const zu0 = zoneUpdate; zoneUpdate = function (s) { zu0(s); if (!talk && !busy && !wlock && !ds) step(); };
+  PO.walk = { state: () => ({ walked, need, here: wildHere(), rate: rate() }), force: () => { walked = need = 99999; }, wild };
+  // a quick pixel glitch over the picture when something jumps out
+  const rn0 = render; render = function () { rn0.apply(this, arguments); if (!fl) return; const p = (performance.now() - fl) / 420; if (p >= 1) { fl = 0; return; } const g = cvs.getContext('2d'), w = cvs.width, h = cvs.height, n = 12; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); for (let i = 0; i < n; i++) { const y = Math.floor(rnd() * h / 8) * 8, hh = 4 + Math.floor(rnd() * 3) * 6; g.fillStyle = i % 3 ? 'rgba(255,60,90,' + (.5 * (1 - p)) + ')' : 'rgba(64,240,255,' + (.6 * (1 - p)) + ')'; g.fillRect(rnd() < .5 ? 0 : w * rnd(), y, w * (.2 + rnd() * .5), hh); } g.restore(); };
+
+  // ---------------------------------------------------------------- settings: how often wild malware appears
+  const dt0 = drawTab; drawTab = function () { const r = dt0.apply(this, arguments); if (tab !== 'settings') return r; const first = mbody.querySelector('.srow'); if (!first) return r; const row = el('div', null, 'srow'); row.appendChild(el('span', 'Wild malware on roads')); const b = el('button', st.wild === 0 ? 'Off' : st.wild === 1 ? 'Fewer' : 'Normal'); b.id = 'wildBtn'; b.addEventListener('click', () => { st.wild = st.wild === 0 ? 2 : st.wild === 1 ? 0 : 1; save(); drawTab(); }); row.appendChild(b); first.parentNode.insertBefore(row, first.nextSibling); return r; };
+});
+
+/* ---- pe1_roaddata.js ---- */
+/* The long roads: sixteen journeys between cities. Each has a crossroads (X), a side path (S), sometimes one more stretch (Y), one road story that opens the way, and one side quest.
+ * Only what earlier chapters taught is asked. Text only; the maps and rules are in pe2_roads.js. ok = index of the right choice. */
+window.NS_ROADS = [
+{ id: 'r1', after: 'route1', next: 'millbrook', ch: 3, kind: 'cross', side: 'n', land: 'N.cart', x: 'Route 1: Old Oak Crossroads', s: 'Old Oak Hollow', game: 'whack',
+  sign: ['OLD OAK CROSSROADS', 'East: Millbrook.  West: Port Haven.  North: Old Oak Hollow.'],
+  who: 'Baker Dunn', hk: 'Town3', title: 'The Frozen Van',
+  start: ['Stop, stop! My bread van is stuck across the road and it will not start.', 'The tablet that runs it froze this morning. Now it only shows one message, and an orange light.', 'I left some things up in Old Oak Hollow when I tried to fix it. Could you look? You have a drone. That is practically a mechanic.'],
+  clues: [['A USB stick, half in the grass. The label says FREE ROUTE MAPS.', 'He plugged this into the tablet. Nobody knows where it came from.'], ['The delivery tablet\'s log book: "9:00 plugged in maps. 9:01 screen got slow. 9:03 other van got slow too."', 'It jumped to the second van by itself.'], ['A printed photo of the locked screen: "CALL THIS NUMBER TO UNLOCK".', 'A real repair shop never hides behind a frozen screen.']],
+  ask: 'So, what do I do first with this van?', opt: ['Take its tablet off the network', 'Call the number on the screen', 'Plug the stick into my laptop to check'], ok: 0, no: ['That number belongs to whoever locked it. Never call it. What else?', 'Then the laptop catches it too. Leave that stick alone. What else?'],
+  yes: ['Off the network. Yes, so it cannot jump again.', 'But the thing is still in there. Can your drone whack it out?'], win: ['It starts! The van starts!', 'I had a copy of my delivery list at the bakery, on paper. Best habit I ever had.', 'The road is yours. Watch the post in Millbrook: people there get very odd letters.'], done: ['Fresh bread, on time, and no strange sticks. Thank you again!'],
+  q: { who: 'Little Ada', hk: 'Town8', title: 'Three Lost Kites', type: 'fetch', what: 'kite', intro: ['The wind took my three kites! One is somewhere on these crossroads and two blew up to the Hollow.', 'Will you look? They are red.'], spots: ['xa', 'sa', 'sb'], each: 'A red kite, caught in the grass.', win: ['All three! You are the best.', 'I wrote my full address on them so people could bring them back. My gran says a phone number is enough.'] } },
+
+{ id: 'r2', after: 'route2', next: 'brightwater', ch: 4, kind: 'fork', side: 's', land: 'Z.hives', x: 'Route 2: Beekeepers\' Fork', s: 'Hive Lane', game: 'phish',
+  sign: ['BEEKEEPERS\' FORK', 'East: Brightwater.  West: Millbrook.  South: Hive Lane.', 'Both paths meet again. Take the pretty one.'],
+  who: 'Toll clerk Moss', hk: 'Town5', title: 'The Toll That Is Not There',
+  start: ['Sorry, the road is closed until everyone has paid the new toll. That is what the message says!', 'Two coins, by phone, at a web address. Half the village has paid already.', 'I never saw a toll here in thirty years. The posters went up along Hive Lane last night. Have a look, please?'],
+  clues: [['A poster: "ROAD TOLL! Pay in 10 minutes or pay double."', 'Rushing people is the oldest trick there is.'], ['A sticker with a square code, glued over an older one.', 'Under it you can still read the real poster: "Honey fair, Sunday."'], ['The web address on the poster: brightwater.gov.road-pay.example', 'The part right before the first slash is road-pay.example. That is not the city.']],
+  ask: 'Well? Is the toll real? What should I tell people?', opt: ['Pay quickly before it doubles', 'It is fake: do not pay, ask the city directly', 'Send them your card number to check'], ok: 1, no: ['Doubling the price is how they stop you thinking. Try again.', 'That is exactly what they want. Try again.'],
+  yes: ['Fake! And I nearly paid it twice.', 'They sent messages to everyone in the village. Help me sort the real ones from the traps.'], win: ['Not one more coin for those crooks.', 'I took down every poster. The road is open and it is free, as it always was.', 'Someone in Brightwater asked me if my password still worked. Strange question. Maybe you should ask why.'], done: ['No toll. Never was one. Have a good walk!'],
+  q: { who: 'Beekeeper Orla', hk: 'Town6', title: 'Ask the Bees', type: 'judge', intro: ['My bees check every visitor at the door. I should learn from them.', 'I got two messages today. Tell me what to do.'], qs: [['"Your parcel is waiting. Open the attached file to see where." I ordered nothing.', ['Open it to be sure', 'Delete it, or report it', 'Forward it to my sister'], 1, 'No order, no parcel. The file is the trap.'], ['My bank texts: "Did you spend 90 coins? Reply YES or NO." I want to check safely.', ['Reply NO and wait', 'Tap the link in the text', 'Call the number on my bank card'], 2, 'Use a number you already have, never the one in the message.']], win: ['The bees agree with you. They hum when they agree.', 'Take a jar of honey for the road.'] } },
+
+{ id: 'r3', after: 'route3', next: 'saltmere', ch: 7, kind: 'ring', side: 'n', land: 'Z.lifebuoy', y: 'Route 3: The Long Beach', x: 'Route 3: Gull Point', s: 'Lookout Dunes', game: 'accounts',
+  sign: ['GULL POINT', 'East: Saltmere.  West: Brightwater.  North: Lookout Dunes.'],
+  who: 'Lifeguard Kai Reed', hk: 'Town4', title: 'The Beach Is Closed?',
+  start: ['Nobody goes past. The beach warning account says "SHARKS ON THE ROAD". On the road!', 'I run that account. I did not write that. And I cannot get in any more.', 'My hut is up in the Lookout Dunes. My notebook is there, my old phone, everything. Please help me find out how they got in.'],
+  clues: [['Kai\'s notebook. One password, written once, with a list next to it: quiz site, surf shop, beach account.', 'The quiz site was in the news last month: all its logins leaked.'], ['The old phone shows eleven sign-in requests from last night: "Was this you? Approve?"', 'The twelfth one says: Approved, 02:14.'], ['The recent activity page, printed out: "New sign-in, unknown device, 02:14."', 'Same minute.']],
+  ask: 'How did they get into my account?', opt: ['They tried a leaked password, then spammed me until I tapped yes', 'They guessed it from the shape of the waves', 'The lighthouse has a virus'], ok: 0, no: ['I wish. No. Look at the notebook and the phone together.', 'It is a lamp on a stick. Try again.'],
+  yes: ['I did tap yes. I was half asleep.', 'Right. New password, codes, and throw them out. Walk me through it.'], win: ['I am back in, and they are out. A long passphrase and a proper key this time.', 'No sharks on the road. I checked myself.', 'Saltmere\'s mayor has been getting calls from "the bank" all week. You had better go.'], done: ['One password for one place. I put it on the hut wall. Well, not the password.'],
+  duel: ['Skipper', 'Town1'], q: { who: 'Shell collector', hk: 'Town9', title: 'Shells in the Sand', type: 'fetch', what: 'shell', intro: ['I dropped four spiral shells between here and the long beach. My eyes are no good in this light.', 'If you see one shine, pick it up?'], spots: ['xa', 'ya', 'yb', 'sa'], each: 'A spiral shell, polished by the sea.', win: ['Four! One for each grandchild.', 'I back up my photos the same way: one here, one there, one far away.'] } },
+
+{ id: 'r4', after: 'route4', next: 'copperline', ch: 8, kind: 'zig', side: 'n', land: 'Z.minecart', x: 'Route 4: Quarry Junction', s: 'The Old Quarry', game: 'scamcall',
+  sign: ['QUARRY JUNCTION', 'East: Copperline.  West: Saltmere.  North: the Old Quarry (closed since the last boom).'],
+  who: 'Gate guard Petra', hk: 'Town7', title: 'Orders by Telephone',
+  start: ['Halt. Nobody passes. I had a call from the Chief Safety Inspector: rocks are falling, close the road.', 'He also said I must buy six gift cards for the emergency fund and read him the codes. I have bought four.', 'It does feel odd. My papers are in the hut up at the Old Quarry. Would you take a look while I hold the gate?'],
+  clues: [['Four gift cards and a receipt.', 'No inspector, bank or police officer in the world is paid in gift cards.'], ['The real inspector\'s business card, pinned to the wall. The phone number on it is not the one that called.', 'A caller can make any number appear. That is why you ring back.'], ['The quarry wall. Dry, solid, covered in old moss.', 'Nothing has fallen here for years.']],
+  ask: 'He will ring again in five minutes. What do I do?', opt: ['Read him the four codes, but not the rest', 'Hang up and call the inspector on the number from her card', 'Ask him if he is a real inspector'], ok: 1, no: ['Those codes are money. Once read out, it is gone. Try again.', 'He will say yes. They always say yes. Try again.'],
+  yes: ['Her card. HER card. The inspector is a woman.', 'There goes the phone. Stay next to me and help me with this one.'], win: ['Ha! He hung up on ME.', 'The real inspector says the road is perfectly safe, and thank you.', 'Take care in Copperline. The machines there have caught something, and it spreads by itself.'], done: ['Hang up, look it up, call back. I say it in my sleep now.'],
+  q: { who: 'Retired miner', hk: 'Town2', title: 'Old Stories, New Tricks', type: 'judge', intro: ['Fifty years underground and nobody ever fooled me. Then I got a telephone.', 'Two calls today. What would you say to them?'], qs: [['"Grandpa, it is me! I lost my phone, I need money, and please do not tell Mum."', ['Send it at once', 'Hang up and ring my grandson myself', 'Ask how much'], 1, 'Secrecy and hurry together. Check with someone you know, on a number you know.'], ['"This is computer support. Your machine has a virus. Install this so I can help."', ['Say no and hang up', 'Install it, he sounds polite', 'Give him only the password'], 0, 'Nobody who is real calls you out of the blue to look inside your computer.']], win: ['You would have made a fine miner. We trusted the lamp, not the voice.', 'Here, my lucky copper piece.'] } },
+
+{ id: 'r5', after: 'route5', next: 'fernwick', ch: 11, kind: 'fork', side: 'n', land: 'Z.tractor', y: 'Route 5: Wheat Bend', x: 'Route 5: Windmill Crossing', s: 'Windmill Field', game: 'firewall',
+  sign: ['WINDMILL CROSSING', 'East: Fernwick.  West: Copperline.  North: Windmill Field.'],
+  who: 'Farmhand Joss', hk: 'Town9', title: 'Nine Stubborn Tractors',
+  start: ['See that queue? Nine tractors, all stopped at once, right across the road. They drive themselves. Drove.', 'The boss put a new app on the tractor tablet yesterday. "Plough twice as fast." Now they take orders from somewhere else.', 'The tablet and the manuals are up in Windmill Field. I am not touching them. Will you?'],
+  clues: [['The tractor\'s screen: "Update available: 412 days."', 'Every hole that was found and fixed in 412 days is still open here.'], ['The app: PLOUGH TURBO. It did not come from the official store. It asked for location, microphone and "full control".', 'A plough does not need a microphone.'], ['The maker\'s manual, never opened: "Install programs only from our own store. Keep updates on."', 'Page one.']],
+  ask: 'How do we get them moving again, properly?', opt: ['Remove the app, install the updates, then block the strangers', 'Add a second speed app', 'Switch off the updates, they are slow'], ok: 0, no: ['Two of them fighting over nine tractors? Try again.', 'That is how we got here. Try again.'],
+  yes: ['App gone. Updates going in now.', 'But orders are still knocking on the farm network. Can you hold the gate until it is done?'], win: ['Nine engines! Listen to that!', 'They are ploughing at normal speed. Normal is wonderful.', 'Farmer Oaks in Fernwick filled her whole house with clever gadgets. Clever is not the same as safe. You might visit.'], done: ['Official store, updates on. I painted it on the barn.'],
+  duel: ['Barley', 'Town4'], q: { who: 'Miller Wynn', hk: 'Town6', title: 'Sacks Off the Cart', type: 'fetch', what: 'flour sack', intro: ['My cart hit a stone and three sacks of flour rolled off somewhere along the bend and up in the field.', 'My back is not what it was. Could you find them?'], spots: ['ya', 'yb', 'sb'], each: 'A sack of flour, only slightly squashed.', win: ['Three! Pancakes for the whole crossing.', 'You know, a mill and a phone are alike: let it run old and unfixed, and one day it bites.'] } },
+
+{ id: 'r6', after: 'route6', next: 'scholarsReach', ch: 12, kind: 'cross', side: 's', land: 'Z.tentG', x: 'Route 6: Cairn Fork', s: 'Ranger Camp', game: 'smarthome',
+  sign: ['CAIRN FORK', 'East: Scholar\'s Reach.  West: Fernwick.  South: Ranger Camp.', 'Add a stone to the cairn if you like.'],
+  who: 'Ranger Isolde', hk: 'Town5', title: 'The Gate With a Mind of Its Own',
+  start: ['Careful, stand back! This gate is a smart gate. It opens and shuts when it feels like it.', 'Yesterday it shut on a hay cart. Today it will not open at all. Somebody far away is playing with it.', 'Its control box is at my camp, down the south path. I only know trees. Would you read it for me?'],
+  clues: [['The control box. A sticker under the lid: "PIN 0000. Please change after installation."', 'It has been installed for three years.'], ['The gate log: "Open. Shut. Open. Shut. Shut. Shut." From an address nobody at the camp knows.', 'It started the day the camp put its Wi-Fi name on a tourist map.'], ['A drawing of the camp network: gate, camera, visitors\' phones, ranger\'s laptop. All on one line.', 'One guest with a bad idea can reach everything.']],
+  ask: 'So what does my gate need?', opt: ['A new PIN, its updates, and a network of its own', 'A bigger padlock', 'The PIN 1234, that is harder to guess'], ok: 0, no: ['The hacker is not standing at the gate. Try again.', 'That is the second one they try. Try again.'],
+  yes: ['A network of its own. Like a separate field for the goats.', 'Show me. The camera and the heater need the same treatment.'], win: ['It opens when I say so. It shuts when I say so. Good gate.', 'The Academy is just ahead. They have a tall clock tower and even taller opinions.', 'Learn everything they offer. The people you are looking for studied there once.'], done: ['The gate behaves. The goats do not, but that is not a network problem.'],
+  q: { who: 'Lost student', hk: 'Town8', title: 'Homework in the Wind', type: 'fetch', what: 'page', intro: ['My essay! Three pages, gone, all over the fork and the camp.', 'And no copy. I know. I KNOW.'], spots: ['xa', 'xb', 'sa'], each: 'A page of an essay, a little muddy.', win: ['All of it! Even the part I was proud of.', 'Three copies, two places, one far away. I am writing that on page one.'] } },
+
+{ id: 'r7', after: 'route7', next: 'crossway', ch: 16, kind: 'ring', side: 'n', land: 'Z.cwMast', y: 'Route 7: Meadow Mile', x: 'Route 7: Signpost Roundabout', s: 'Relay Hill', game: 'directory',
+  sign: ['SIGNPOST ROUNDABOUT', 'The screen above flickers: "CROSSWAY: turn back." Someone has written underneath: "It said Mintford yesterday."'],
+  who: 'Coach driver Bram', hk: 'Town2', title: 'The Sign That Lies',
+  start: ['Three times! Three times I have driven round this roundabout. The sign screen sends every coach back the way it came.', 'It asks some machine up on Relay Hill which road leads where. The machine answers. Wrongly.', 'So I pulled the barrier across. Nobody drives another lap until I can trust that sign. Can you go up and ask that machine a question?'],
+  clues: [['The relay\'s list of names: "crossway = 10.0.7.66". The old label on the cabinet says 10.0.7.12.', 'The name is right. The address behind it was changed.'], ['A log line: "List edited from outside. Password: admin."', 'Whoever holds the list decides where everyone goes.'], ['A note from the last engineer: "If a sign lies, do not fix the sign. Fix what it asks."', 'Wise engineer.']],
+  ask: 'And? Is my sign broken?', opt: ['The sign is fine. The directory it asks was changed', 'Yes, hit it', 'Crossway has moved'], ok: 0, no: ['I did. It said ow in green letters. Try again.', 'A whole city? Try again.'],
+  yes: ['So it asks an honest question and gets a lying answer.', 'Then put the true list back, quick, before the noon coach comes.'], win: ['"CROSSWAY: straight on." Beautiful!', 'All aboard! Well, you can walk. It is a lovely morning.', 'A tall fellow in a grey coat was up at that relay last week. Never looked anyone in the eye. Mind yourself.'], done: ['Straight on! Straight on, it says! I could kiss that sign.'],
+  duel: ['Hopper', 'Town1'], q: { who: 'Map maker Lio', hk: 'Town6', title: 'Names and Numbers', type: 'judge', intro: ['I draw maps of places nobody can see: networks!', 'Check two of my labels before I print them.'], qs: [['I wrote: "This number says WHICH SERVICE on a computer you want to reach." What is it called?', ['A port', 'A password', 'A pixel'], 0, 'Address for the building, port for the door.'], ['I wrote: "192.168.1.20 can be reached from anywhere in the world." Print it?', ['Yes', 'No, that is a private address', 'Only on Sundays'], 1, 'Private addresses only work inside their own network.']], win: ['Printed! Your name goes in the corner. Very small.', 'Here, take a copy.'] } },
+
+{ id: 'r8', after: 'route8', next: 'mintford', ch: 19, kind: 'zig', side: 's', land: 'Z.barrels', x: 'Route 8: Canal Locks', s: 'Lock Keeper\'s Yard', game: 'wire',
+  sign: ['CANAL LOCKS', 'East: Mintford.  West: Crossway.  South: the Lock Keeper\'s Yard.', 'Do not lean on the gates.'],
+  who: 'Lock keeper Tilda', hk: 'Town7', title: 'Somebody Is Opening the Locks',
+  start: ['The lock gates opened at midnight with nobody here. Water over the road, and me in my nightshirt.', 'They open when a message arrives on the wire. So somebody sent one.', 'My yard is just south. The recorder there keeps every message. Look what is in it, will you? I will keep the road shut until I know.'],
+  clues: [['The recorder\'s strip: "OPEN 3. user=tilda pass=ducks." In plain letters.', 'Anybody on the path could read that and send it again.'], ['The gate\'s rule list. One line: "ALLOW anyone, from anywhere, to anything."', 'That is not a wall. That is a doormat.'], ['A second strip: the midnight message came from the cafe network, not from the yard.', 'The cafe should never be able to talk to the locks at all.']],
+  ask: 'What is my mistake? I can take it.', opt: ['The rule lets everyone in, and the password travels in plain text', 'The ducks', 'The locks are too old'], ok: 0, no: ['The ducks have an alibi. Try again.', 'They held for a hundred years. Try again.'],
+  yes: ['A doormat. My grandmother would be ashamed.', 'New rule: only my yard, only the locks, everything else denied. But first find me every message that does not belong.'], win: ['Shut, and they stay shut. The water is going down.', 'And the password is no longer ducks.', 'Mintford is dry, neat and very proud of its fingerprints. Not the finger kind. You will see.'], done: ['Default deny! I shout it at the ducks every morning.'],
+  duel: ['Ferry', 'Town4'], q: { who: 'Duck counter', hk: 'Town9', title: 'Count the Ducklings', type: 'fetch', what: 'duckling', intro: ['Five eggs, five ducklings, and I count two. Three have wandered off since the water rose.', 'They answer to nothing. Good luck!'], spots: ['xa', 'xb', 'sb'], each: 'A duckling! It follows Bit at once.', win: ['Five! Look how they line up. Like packets.', 'And the last one always arrives late. Also like packets.'] } },
+
+{ id: 'r9', after: 'route9', next: 'lumenBay', ch: 22, kind: 'cross', side: 'n', land: 'S.boat', y: 'Route 9: Tideline', x: 'Route 9: Dune Crossing', s: 'Wreck Cove', game: 'hashmatch',
+  sign: ['DUNE CROSSING', 'East: Lumen Bay.  West: Mintford.  North: Wreck Cove.'],
+  who: 'Harbour pilot Sela', hk: 'Town5', title: 'The Beacon Update',
+  start: ['The road floods if the tide beacons are wrong, and they are wrong. They call high water low.', 'They got a software update this morning. It came from the usual page. Since then, nonsense.', 'The files are on the old terminal in Wreck Cove. You know about fingerprints of files, do you not? Go and compare them.'],
+  clues: [['The maker\'s page, printed last week: "beacon.bin  SHA-256 7f3c...a91e".', 'A page printed before the trouble is worth a lot today.'], ['The file on the terminal: "beacon.bin  SHA-256 7f3c...a91f".', 'One letter different. That means a different file. There is no such thing as almost the same.'], ['An older check: "MD5 matches. OK!"', 'MD5 can be fooled. Two different files, one fingerprint.']],
+  ask: 'The MD5 matches and it is only one letter off in the other. Close enough?', opt: ['Yes, one letter is nothing', 'No. A different hash is a different file', 'Only if we rename it'], ok: 1, no: ['Then the sea is only one letter deep. Try again.', 'A new name on the same wrong file. Try again.'],
+  yes: ['Then somebody changed it and hoped nobody would look.', 'There are more copies on the terminal. Find me the real one.'], win: ['High is high, low is low. The road is dry again.', 'I printed the fingerprint and nailed it to the hut.', 'Lumen Bay is a city of testers. They break things to mend them, and always with a paper that says they may.'], done: ['The tide keeps its word. Now the beacons do too.'],
+  duel: ['Brine', 'Town1'], q: { who: 'Bottle hunter', hk: 'Town2', title: 'Messages in Bottles', type: 'fetch', what: 'bottle', intro: ['Three bottles washed in last night, with messages inside. In code!', 'I found where they landed but the gulls moved them. Help me?'], spots: ['ya', 'yb', 'sa'], each: 'A bottle with a curl of paper. "KHOOR", it says.', win: ['KHOOR, KHOOR, KHOOR. Move every letter back by three... HELLO!', 'Somebody wrote hello three times. That is the nicest secret I ever broke. In ten seconds, mind you.'] } },
+
+{ id: 'r10', after: 'route10', next: 'hollowPines', ch: 23, kind: 'zig', side: 'n', land: 'Z.scope', x: 'Route 10: Fern Hollow Fork', s: 'Fire Lookout', game: 'loghunt', vertical: 1,
+  sign: ['FERN HOLLOW FORK', 'North: Hollow Pines.  South: Lumen Bay.  West: the Fire Lookout.'],
+  who: 'Fire warden Alder', hk: 'Town4', title: 'The Helpful Intruder',
+  start: ['Road closed. Somebody got into the fire alarm last night and left me a letter: "Your system is weak. You are welcome."', 'No name. No permission. And now I do not know if the alarm still works.', 'The letter and the logs are in the lookout, west of here. Read them for me. I need to know what was touched.'],
+  clues: [['The letter: "I tested your alarm for free. Pay me and I will tell you what is wrong."', 'Nobody asked. That is not a test, and that is not a favour.'], ['The alarm log: "02:10 login. 02:11 siren muted. 02:40 logout."', 'He muted a fire siren. In a forest. To make a point.'], ['The warden\'s own form, blank: "Permission to test: who, what, when, how to stop."', 'It was hanging right there on the wall.']],
+  ask: 'He says he did me a favour. Did he?', opt: ['Yes, he found a weakness', 'No. No permission, no scope, and he did harm', 'Only if we pay him'], ok: 1, no: ['Finding a weak door does not make it yours to open. Try again.', 'Paying him teaches the next one. Try again.'],
+  yes: ['He muted the siren. That is what I cannot forgive.', 'Go through the rest of the log with me. I want to know every single thing he changed.'], win: ['Siren on, tested, and heard all the way to the village.', 'I filled in the form for a proper tester. With dates. And a phone number.', 'Hollow Pines is a quiet place. The quiet ones notice everything, and they post it, too.'], done: ['The siren works. I test it at noon. Do not jump.'],
+  q: { who: 'Mushroom picker', hk: 'Town6', title: 'Safe to Touch?', type: 'judge', intro: ['Some mushrooms are food, some are trouble. My rule: never touch one without knowing whose wood it is.', 'You do the same with computers, I hear. Tell me.'], qs: [['The contract says: test shop.example. I find blog.shop.example. May I test it?', ['Yes, same name', 'Stop and ask first', 'Only at night'], 1, 'If it is not clearly in scope, you ask before you touch.'], ['I find a hole in a site I was never asked to test. What now?', ['Tell the owner privately', 'Post it so they hurry up', 'Go in and look around'], 0, 'Report it, give them time, do not use it.']], win: ['You would live long, picking mushrooms.', 'Here. These are the good kind.'] } },
+
+{ id: 'r11', after: 'route11', next: 'beaconridge', ch: 27, kind: 'fork', side: 'n', land: 'S.dock', y: 'Route 11: Windy Shoulder', x: 'Route 11: Pylon Crossroads', s: 'Reservoir Shore', game: 'injlab',
+  sign: ['PYLON CROSSROADS', 'East: Beaconridge.  West: Lumen Bay.  North: Reservoir Shore.'],
+  who: 'Boat hirer Emrys', hk: 'Town9', title: 'One Thousand Bookings',
+  start: ['See all those people across the road? They all booked boat number one. For today. At nine.', 'My booking kiosk went mad. It sold one boat a thousand times and then it emptied the price list.', 'The kiosk is up on the shore. I paid good money for it. Would you see what somebody typed into it?'],
+  clues: [['The kiosk\'s last name entry: "Bob\' OR \'1\'=\'1".', 'Nobody is called that.'], ['The builder\'s note: "We glue the name straight into the database command. Works great!"', 'So whatever you type becomes part of the command.'], ['A second entry, in the comment box, with a script in it. The kiosk ran it for every visitor.', 'Two different holes. One bad habit.']],
+  ask: 'So what do I tell the builder to fix?', opt: ['Ban the letter apostrophe', 'Prepared statements, and encode text before showing it', 'Make the kiosk louder'], ok: 1, no: ['And poor Mrs O\'Hara? Filters are easy to get around. Try again.', 'It is loud enough. Try again.'],
+  yes: ['Typed text stays text. That is all? That is all!', 'Show me on the training copy. I gave you written permission, look, here, signed.'], win: ['One boat, one booking. The queue is laughing with me now, not at me.', 'I kept a report of it, with dates. You taught me that without saying so.', 'Beaconridge keeps the lights on for everyone. This week people there sleep badly. Go gently.'], done: ['Boat one is free at nine. Tomorrow. Really free.'],
+  duel: ['Volt', 'Town1'], q: { who: 'Line walker', hk: 'Town7', title: 'Loose Bolts', type: 'fetch', what: 'bolt', intro: ['Four bolts fell off my belt between here and the shoulder. Big ones. A pylon would like them back.', 'I can walk the line or look at the ground. Not both.'], spots: ['xa', 'ya', 'yb', 'sb'], each: 'A heavy steel bolt.', win: ['Four. The pylon thanks you, and so does everyone who likes hot water.', 'Small parts hold big things. Forget one, and it is only a matter of wind.'] } },
+
+{ id: 'r12', after: 'route12', next: 'frostgate', ch: 32, kind: 'ring', side: 'n', land: 'Z.snowman', x: 'Route 12: Snowfield Fork', s: 'The Frozen Relay', game: 'rulewriter', vertical: 1,
+  sign: ['SNOWFIELD FORK', 'North: Frostgate.  South: Beaconridge.  West: the Frozen Relay.'],
+  who: 'Snow warden Freya', hk: 'Town5', title: 'The Alarm Nobody Hears',
+  start: ['The avalanche alarm rang two hundred times yesterday. Rabbits, mostly. So at night they switched it off.', 'And at night something really did move. I closed the road, because now I believe nothing.', 'The relay west of here keeps the alarm rules and the log. Tell me which ring was real.'],
+  clues: [['The rule: "Ring if anything moves."', 'Anything. Rabbits, snow, a hat.'], ['The log: 199 tiny movements by day. One at 03:00, slow, wide, and every ten minutes exactly.', 'Rabbits do not keep time.'], ['A tired note: "Too many alarms. Turned it off. Sorry."', 'That is what noise does to good people.']],
+  ask: 'Which one do I care about, and what do I change?', opt: ['All 200, ring louder', 'The 03:00 one. Tune the rule so it rings for that and not for rabbits', 'None, buy earplugs'], ok: 1, no: ['They will switch it off again by lunch. Try again.', 'Tempting. Try again.'],
+  yes: ['Every ten minutes, exactly. That is not snow. That is a machine calling somebody.', 'Help me write the rule. And let us test it on yesterday before we trust it tonight.'], win: ['One ring. Only one, and it was the right one.', 'We found a little box in the snow, blinking. It is not blinking any more. I wrote it all in a report, root cause and everything.', 'Frostgate guards something very large and very cold. Look at the doors, not at the computers.'], done: ['Quiet all night. The good kind of quiet.'],
+  duel: ['Flurry', 'Town4'], q: { who: 'Sled girl', hk: 'Town8', title: 'Mittens', type: 'fetch', what: 'mitten', intro: ['I had three mittens. Do not ask why three. Now I have none!', 'They are bright orange, so you cannot miss them. I missed them.'], spots: ['xa', 'xb', 'sa'], each: 'A bright orange mitten, frozen stiff.', win: ['Three mittens! One is the backup mitten.', 'See? Now you understand.'] } },
+
+{ id: 'r12b', after: 'frostgate', next: 'gearworks', ch: 33, kind: 'zig', side: 'n', land: 'Z.gears', like: 'route13', y: 'Rail Road: Cutting', x: 'Rail Road: Points Junction', s: 'The Signal Box', game: 'cipher', fresh: 1,
+  sign: ['POINTS JUNCTION', 'East: Gearworks.  West: Frostgate.  North: the Signal Box.', 'Trains have right of way. Always.'],
+  who: 'Signalman Ott', hk: 'Town2', title: 'The Man With the Ladder',
+  start: ['Points are locked, barrier is down, and I cannot get into my own signal box. The code was changed this morning.', 'A man came with a ladder and a yellow jacket. Everyone held the door for him. I held the door for him.', 'Go up and look round, would you? There must be some sign of what he did before I break a window.'],
+  clues: [['The visitor book. Last entry: "Ladder check. Mr Smith." No company, no signature, nobody walked with him.', 'A ladder opens more doors than a key.'], ['A door wedge, still under the back door.', 'He made his own way back in, for later.'], ['The keypad. Four keys are shiny from use: 2, 5, 7, 9. The new code is scratched next to it, in a cipher.', 'He was afraid he would forget it. People are people.']],
+  ask: 'What should I have done, when he came with that ladder?', opt: ['Checked the list, called the office, and gone in with him', 'Asked to see the ladder', 'Held the door more slowly'], ok: 0, no: ['It was a very good ladder. Try again.', 'Try again.'],
+  yes: ['One phone call. That is all it would have cost me.', 'He scratched the new code in cipher. Can you break it?'], win: ['Click. Open. My own chair!', 'New code, no wedge, and a visitor book with a pencil on a string.', 'Gearworks is next. They take things apart there to see what is inside. Even programs.'], done: ['No list, no door. Not even for ladders.'],
+  duel: ['Piston', 'Town1'], q: { who: 'Train spotter', hk: 'Town6', title: 'Numbers in a Notebook', type: 'judge', intro: ['I note the number of every train. You would be surprised what people let me see.', 'Two things I saw today. Good or bad?'], qs: [['A woman with no badge followed three workers through the staff gate. She smiled.', ['Fine, she smiled', 'Someone should ask her who she is visiting', 'Smile back'], 1, 'Following others through is tailgating. A polite question costs nothing.'], ['The office shows its screens to the window, so everyone on platform two can read them.', ['Turn the screens away', 'Read faster', 'Dim the lights'], 0, 'A screen facing a window is an open door for eyes.']], win: ['You see things too. Not many people do.', 'Here is a spare notebook. The first page is for today.'] } },
+
+{ id: 'r13', after: 'route13', next: 'skyreach', ch: 37, kind: 'cross', side: 's', land: 'Z.toolkit', y: 'Route 13: Ridge Walk', x: 'Route 13: Turbine Crossroads', s: 'Turbine Yard', game: 'stepdebug',
+  sign: ['TURBINE CROSSROADS', 'East: Skyreach.  West: Gearworks.  South: the Turbine Yard.'],
+  who: 'Turbine tech Maud', hk: 'Town7', title: 'Backwards Blades',
+  start: ['Nobody under the blades, please! Since the update every turbine turns backwards for one minute an hour.', 'We installed it on all of them at once. I know. I said so at the time.', 'The build machine is in the yard. Find out what went into that update and I will find out who I shout at.'],
+  clues: [['The parts list: "windmath, bladekit, timekeeper". And one more: "bladeklt".', 'Look again. An L where the I should be.'], ['The signature on the update: valid. The vendor really did sign it.', 'A signature says who packed the box. Not what they packed by mistake.'], ['The rollout plan: "Test on one turbine. Wait a day. Then the rest." A line through all of it, and "NO TIME".', 'There is always time for one turbine.']],
+  ask: 'The vendor signed it. So how did this get in?', opt: ['Signatures are useless', 'A lookalike package slipped into the vendor\'s own build', 'The wind did it'], ok: 1, no: ['It told us who to call. Useful enough. Try again.', 'It gets blamed for everything up here. Try again.'],
+  yes: ['One letter. One single letter.', 'The odd little program is still running. Step through it with me and stop it at the right line.'], win: ['Round and round, and only one way.', 'New rule on the wall: one turbine, one day, then the rest. Nobody crosses it out.', 'Skyreach is all glass and logins. One key opens everything there. Think about that on the way up.'], done: ['Look at them go. The right way round.'],
+  duel: ['Gale', 'Town4'], q: { who: 'Kite flyer', hk: 'Town9', title: 'Weather Notes', type: 'fetch', what: 'balloon tag', intro: ['I send up weather balloons. Three came down round here with their paper tags.', 'The tags have the readings. Without them it is only a burst balloon.'], spots: ['xa', 'ya', 'yb'], each: 'A paper tag: "wind 40, cold, lovely view".', win: ['Wind forty! I knew it.', 'I check my readings against the other station. If both say the same, I believe it.'] } },
+
+{ id: 'r14', after: 'route14', next: 'voltmoor', ch: 41, kind: 'fork', side: 's', land: 'S.boat', x: 'Route 14: Riverbend Fork', s: 'The Boathouse', game: 'cloudconsole',
+  sign: ['RIVERBEND FORK', 'East: Voltmoor.  West: Skyreach.  South: the Boathouse.'],
+  who: 'River reader Anselm', hk: 'Town5', title: 'The River on Every Screen',
+  start: ['The bridge ahead opens and shuts by the water level. Today the numbers say the river is a desert. So it stays shut.', 'My readings live in the cloud, whatever that is. It seems anyone can write in them.', 'My computer is in the boathouse. My nephew set it all up. He was very quick about it.'],
+  clues: [['The store\'s settings: "Read: everyone. Write: everyone."', 'Reading a river level, fine. Writing one?'], ['The nephew\'s code, posted for all to see. Line 4: key = "RIVER-7731-LIVE".', 'He took it out the next day. The old version still shows it.'], ['The log page: "Logging: off (saves money)."', 'So nobody can say who wrote "desert".']],
+  ask: 'What do we do about that key? He deleted it already.', opt: ['Then it is gone, all good', 'Cancel it and make a new one, kept in a vault', 'Delete it again, harder'], ok: 1, no: ['History keeps every version. Try again.', 'With feeling? Try again.'],
+  yes: ['Cancel it. Of course. Like changing a lock.', 'Then help me shut the store to writers, and switch that log on.'], win: ['Two metres ten and rising. That is my river!', 'The bridge is moving. Off you go, both of you.', 'Voltmoor lies in the valley. No lights there last night. Not one. I do not like it.'], done: ['Two metres nine. She is calm today.'],
+  duel: ['Eddy', 'Town1'], q: { who: 'Old angler', hk: 'Town2', title: 'Who May Touch What', type: 'judge', intro: ['I lend my rods to the whole village. Lately they come back broken, and nobody knows who.', 'You people solve this with computers all the time.'], qs: [['Everybody shares one key to the rod shed. A rod breaks. Who did it?', ['Impossible to say: give each person their own key', 'The tallest one', 'Ask the shed'], 0, 'A shared key hides who did what.'], ['Old Finn moved away last year. He still has a key.', ['Let him keep it, he is nice', 'Take back keys when people leave', 'Move the shed'], 1, 'Old accounts are open doors, even friendly ones.']], win: ['Own keys, and back when you leave. Even a fish would understand.', 'Take this one, it is fresh.'] } },
+
+{ id: 'r15', after: 'route15', next: 'miragecity', ch: 42, kind: 'ring', side: 's', land: 'Z.pump', y: 'Route 15: Reed Causeway', x: 'Route 15: Marsh Crossroads', s: 'The Old Pump House', game: 'plantpanel',
+  sign: ['MARSH CROSSROADS', 'East: Mirage City.  West: Voltmoor.  South: the Old Pump House.', 'If your feet are wet, the pump is off.'],
+  who: 'Pump keeper Nessa', hk: 'Town7', title: 'Wet Feet',
+  start: ['The road is under water because the pump stopped, and I dare not start it. Not like this.', 'It tripped last night, right after a man came to do "one quick update". From a stick.', 'The pump house is south. Read the panel and the notes, but do not press anything. Please do not press anything.'],
+  clues: [['A memory stick, still in the panel. "QUICK UPDATE" in felt pen.', 'The pump was never on the internet. The stick walked in on two legs.'], ['The panel: "Safety valve: OFF. Pressure: rising. Start pump?"', 'The most dangerous button in the marsh is the friendly one.'], ['A paper list on a nail, very old: "1 Safety. 2 Cooling. 3 Power. 4 Pump."', 'Somebody\'s grandfather knew exactly what he was doing.']],
+  ask: 'Everyone is shouting at me to start it. What comes first?', opt: ['The pump, people are wet', 'Safety, then the rest, in the order on the paper', 'The update again'], ok: 1, no: ['And if it bursts they will be wetter. Try again.', 'Over my drowned body. Try again.'],
+  yes: ['Grandfather\'s list. I walk past it every day.', 'Stay with me at the panel. You read, I press.'], win: ['Hear that? Slow and even. The water is going.', 'No more sticks. There is a box by the door for them now, and it has no bottom.', 'Mirage City, then. Remember on the way: there, what you see is not what is.'], done: ['Dry road, dry socks. What more do you want?'],
+  duel: ['Mire', 'Town4'], q: { who: 'Frog listener', hk: 'Town8', title: 'The Quiet Frogs', type: 'fetch', what: 'recorder', intro: ['I left three little recorders in the reeds to hear the frogs. I cannot remember where.', 'Listen for a very small beep.'], spots: ['xa', 'ya', 'yb'], each: 'A tiny recorder, still blinking.', win: ['Listen. That one is a frog. That one... is a recording of a frog.', 'Hard to tell, is it not? Get used to that, where you are going.'] } }
+];
+
+/* ---- pe2_roads.js ---- */
+/* Polish pack: the long roads. Every road between two cities gets a junction (X), a side path (S) and on eight roads one more stretch (Y), built from the look of its own route.
+ * The way on opens after that road's story; a side quest is optional. Whoever has already been in the next city finds the road open. State: st.flags rdo_<id> open, rd_<id> story done, rdc_<id><n> clue, rs_<id> side quest done, rq_<id>_<spot> found; st.cnt rd_<id>, rs_<id> stage. */
+(window.NS_PACKS = window.NS_PACKS || []).push(function polishRoads() {
+  const PO = window.NS_POLISH, DATA = window.NS_ROADS; if (!T1 || !DATA) { PO.missed.push('roads'); return; }
+  const fl = f => !!st.flags[f], cnt = k => st.cnt[k] || 0, W0 = 1000, V0 = 600;
+  const rng = seed => { let s = seed | 0; return () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
+  const sid = s => { let h = 7; for (const c of s) h = h * 31 + c.charCodeAt(0) | 0; return h; };
+  // ---------------------------------------------------------------- shapes, drawn for a road that runs west to east with the side path at the top
+  const SH = {
+    cross: { m: [[[-12, 300], [180, 308], [350, 294], [500, 300], [680, 308], [840, 296], [1012, 300]]], arm: [[500, 300], [508, 210], [494, 110], [500, -12]], nook: [[500, 300], [492, 380], [440, 440], [360, 462]], end: [340, 464], xb: [830, 470], mid: [500, 300], post: [548, 268], q: [420, 340] },
+    ring: { m: [[[-12, 300], [180, 294], [330, 306], [416, 300]], [[584, 300], [700, 306], [850, 294], [1012, 300]]], c: [500, 300, 84, 62], arm: [[500, 238], [506, 160], [496, 80], [500, -12]], nook: [[500, 362], [520, 440], [610, 480], [700, 470]], end: [720, 470], xb: [190, 460], mid: [500, 300], post: [600, 262], q: [560, 398] },
+    fork: { m: [[[-12, 300], [130, 296], [250, 300], [340, 206], [500, 168], [660, 206], [750, 300], [880, 306], [1012, 300]], [[250, 300], [350, 396], [500, 424], [650, 396], [750, 300]]], arm: [[500, 168], [494, 90], [500, -12]], nook: [[500, 424], [470, 480], [390, 500]], end: [370, 502], xb: [860, 460], mid: [500, 300], post: [282, 268], q: [566, 436] },
+    zig: { m: [[[-12, 300], [120, 300], [220, 190], [360, 170], [450, 270], [520, 410], [660, 440], [780, 340], [880, 300], [1012, 300]]], arm: [[330, 172], [336, 90], [330, -12]], nook: [[640, 440], [650, 482], [730, 498]], end: [750, 498], xb: [240, 440], mid: [450, 270], post: [370, 140], q: [560, 456] },
+    bend: { m: [[[-12, 250], [110, 250], [210, 140], [370, 116], [470, 220], [550, 350], [690, 370], [790, 270], [912, 250]]], spur: [[[300, 118], [310, 76], [400, 66]], [[600, 366], [560, 402], [450, 412]]], ya: [418, 68], yb: [432, 412], mid: [470, 220], duel: [470, 214] }
+  };
+  const P = (id, pts, r) => ({ id, pts, r: r || [14, 12], spk: r ? r[1] - 2 : 10, av: r ? 13 : 18 });
+  const circle = (c, n) => Array.from({ length: n + 1 }, (_, i) => [c[0] + Math.cos(i / n * 6.2832) * c[2], c[1] + Math.sin(i / n * 6.2832) * c[3]]);
+  // looks: small things each region already has on its own road
+  function look(id) { const d = MAPDEF[id], t0 = (d.decor && d.decor[d.decor.length - 1].th) || [.12, .3, .36, .4, .43], cut = [1, .8, .4, .5, .5]; let c = 0; const th = t0.map((v, i) => c += (v - (i ? t0[i - 1] : 0)) * cut[i]), mixes = [...new Set((d.forests || []).map(f => Array.isArray(f) ? f[4] : f.mix).filter(Boolean))]; return { base: d.ground && d.ground.base, speck: d.ground && d.ground.speck, pathCol: d.pathCol, decor: [{ th }], mix: mixes.length ? mixes : ['meadow'], singles: [...new Set((d.singles || []).map(s => s[2]))], enc: d.enc }; }
+  const dist = (pl2, x, y) => { let m = 1e9; for (const pts of pl2) for (const q of pts) { const d = Math.hypot(q[0] - x, q[1] - y); if (d < m) m = d; } return m; };
+
+  // ---------------------------------------------------------------- small set pieces: things that belong together, laid out by hand
+  const FOOT = {}; Object.values(MAPDEF).forEach(d => (d.props || []).forEach(p => { if (!FOOT[p[0]] && p[3]) FOOT[p[0]] = [p[3], p[4]]; })); Object.assign(FOOT, { 'N.millhouse': [28, 20], 'B.cabin': [32, 22], 'Z.t3Turbine': [8, 4], 'S.dock': [0, 0], 'Z.beachkiosk': [28, 14], 'Z.train': [100, 14] });
+  const SET = {
+    rest: [36, [['S.bench', -10, 0], ['Z.lampc', 18, 2], ['N.flowerbed', -12, 22]]], rest2: [36, [['Z.benchpark', 0, 0], ['N.flowerbed', -34, 4], ['N.flowerbed', 34, 4]]], picnic: [40, [['N.picnic', 0, 0], ['Z.blanket', 38, 10], ['T.bigrock', -38, -4]]],
+    hay: [50, [['N.haystack', -26, -8], ['N.haystack', 2, -16], ['N.haystack', -10, 12], ['N.scarecrow', 34, 4]]], farm: [72, [['Z.railfence', -44, 40], ['Z.railfence', 0, 40], ['Z.railfence', 44, 40], ['N.scarecrow', 0, -6]], [-62, -30, 62, 26]], cart: [40, [['N.cart', 0, 0], ['N.crates', 36, 4], ['N.haystack', -36, 4]]],
+    hives: [44, [['Z.hives', -22, -10], ['Z.hives', 22, -10], ['Z.hives', 0, 14], ['N.flowerbed', -40, 18], ['N.flowerbed', 40, 18]]], stall: [46, [['Z.farmstand', 0, 0], ['N.crates', 46, 4], ['Z.barrow', -46, 6]]], boats: [46, [['S.boat', -20, 0], ['S.boat', 20, 8], ['Z.driftwood', 0, 26]]], nets: [48, [['Z.netrack', 0, 0], ['Z.lobster', 42, 6], ['Z.barrels', -42, 4]]],
+    beach: [50, [['N.parasol', -20, 0], ['Z.towel', -20, 14], ['N.parasol', 24, 6], ['Z.towel2', 24, 20], ['Z.sandcastle', 2, 30]]], surf: [44, [['Z.surf', 0, 0], ['Z.towel', 34, 8], ['Z.lifebuoy', -34, 2]]], kiosk: [48, [['Z.beachkiosk', 0, 0], ['N.parasol', 46, 10], ['S.bin', -40, 4]]], hut: [54, [['B.cabin', 0, 0], ['Z.logs', 52, 2], ['N.crates', -52, 0]]], hut2: [54, [['B.cabin', 0, 0], ['Z.barrels', 52, 2], ['S.boat', -54, 6]]],
+    quarry: [54, [['Z.rockpile', -30, -10], ['Z.rockpile', 8, -18], ['Z.gravel', 26, 8], ['Z.minecart', -18, 18]]], dig: [58, [['Z.jib', 0, 0], ['Z.rockpile', 48, 4], ['Z.gravel', -44, 6], ['Z.cone', -16, 20], ['Z.cone', 20, 20]]], camp: [54, [['Z.tentG', -34, 0], ['Z.tentO', 36, -4], ['Z.fire', 0, 18], ['Z.logs', 0, 36]]], camp2: [44, [['Z.tentG', 0, 0], ['Z.fire', 38, 12], ['Z.logs', -40, 10]]], snowcamp: [48, [['Z.tentB', 0, 0], ['Z.fire', 40, 12], ['Z.sled', -42, 10]]], snow: [40, [['Z.snowman', 0, 0], ['Z.snowman', 30, 10], ['Z.sled', -32, 10]]],
+    mast: [40, [['Z.cwMast', 0, 0], ['Z.servers', 40, 8], ['Z.railfence', -34, 14]]], post: [44, [['Z.booth', 0, 0], ['Z.cone', -26, 10], ['Z.cone', 26, 10], ['Z.lampc', 40, 0]]], locks: [48, [['Z.barrels', -34, 0], ['Z.stack', 8, 0], ['Z.coil', 38, 10]]], look: [46, [['Z.watertower', 0, 0], ['Z.scope', 34, 12], ['Z.logs', -36, 10]]], pylon: [40, [['Z.brPylon', 0, 0], ['Z.rocks', 34, 8]]], pylon2: [70, [['Z.brPylon', -44, 0], ['Z.brPylon', 0, -14], ['Z.brPylon', 44, -28]]],
+    rail: [62, [['Z.stack', -34, 0], ['Z.gears', 8, 4], ['Z.signal', 40, 0], ['Z.barrels', -4, 26]]], train: [110, [['Z.train', 0, 0], ['Z.signal', -112, 14], ['Z.stack', 88, 28]]], turbine: [52, [['Z.t3Turbine', -20, 0], ['Z.windsock', 34, 12]]], turbines: [70, [['Z.t3Turbine', -46, 6], ['Z.t3Turbine', 4, -14], ['Z.t3Turbine', 50, 8]]], reeds: [40, [['T.reed', -20, 0], ['T.reed', 0, -8], ['T.reed', 18, 2], ['Z.wreck', 4, 22]]], pump: [58, [['Z.tank', -34, 0], ['Z.tank', 4, -6], ['Z.pipes', -8, 24], ['Z.barrels', 48, 10]]],
+    rocks: [34, [['Z.rocks', -14, 0], ['T.bigrock', 18, 4], ['Z.rocks', 6, -16]]], logs: [36, [['T.log', -12, 0], ['T.stump', 22, 6], ['T.log', 4, -16]]], flowers: [34, [['N.flowerbed', -20, 0], ['N.flowerbed', 20, 0], ['N.flowerbed', 0, 16]]], cairns: [36, [['Z.cairn', -20, 0], ['Z.cairn', 12, -8], ['Z.waystone', 26, 10]]], mill: [66, [['N.millhouse', 0, 0], ['N.haystack', 62, 0], ['N.crates', -58, 0]]], shells: [34, [['Z.driftwood', 0, 0], ['Z.shells', 26, 8], ['Z.shells', -24, 10]]], wild: [30, [['T.mush', -12, 0], ['T.stump', 8, 4], ['T.mush', 20, -6]]], wash: [44, [['Z.rocks', 0, 0], ['T.stump', 32, 6], ['T.log', -34, 6]]]
+  };
+  // which pieces stand on which road: [junction], [side path], [stretch], then how open the land is and whether the side path has a lake
+  const DRESS = { r1: [['farm', 'cart', 'rest', 'picnic', 'logs'], ['logs', 'rest', 'wild']], r2: [['hives', 'stall', 'flowers', 'rest'], ['hives', 'flowers', 'hives']], r3: [['kiosk', 'beach', 'surf', 'shells'], ['hut', 'shells', 'shells'], ['beach', 'boats', 'surf', 'shells'], 1, 1], r4: [['quarry', 'dig', 'rest', 'rocks'], ['dig', 'quarry', 'quarry']], r5: [['mill', 'farm', 'hay', 'cart'], ['mill', 'hay', 'farm'], ['farm', 'farm', 'hay', 'rest'], 1], r6: [['cairns', 'camp2', 'rest', 'rocks', 'logs'], ['camp', 'cairns', 'logs']], r7: [['post', 'rest2', 'farm', 'rest'], ['mast', 'rocks', 'logs'], ['farm', 'hay', 'picnic', 'rest']], r8: [['locks', 'boats', 'rest', 'wash'], ['locks', 'hut2', 'boats'], null, 0, 1], r9: [['boats', 'nets', 'shells', 'shells'], ['nets', 'shells', 'boats'], ['shells', 'boats', 'nets', 'shells'], 1, 1], r10: [['logs', 'wild', 'rest', 'rocks', 'wild'], ['look', 'hut', 'wild']], r11: [['pylon2', 'pylon', 'rocks', 'rest'], ['boats', 'rocks', 'picnic'], ['pylon2', 'pylon', 'rocks', 'cairns'], 1, 1], r12: [['snow', 'snowcamp', 'rocks', 'cairns'], ['mast', 'snowcamp', 'rocks']], r12b: [['train', 'rail', 'rocks', 'post'], ['rail', 'rocks', 'rail'], ['rail', 'rocks', 'quarry']], r13: [['turbine', 'rocks', 'turbine', 'rest'], ['turbines', 'locks', 'rocks'], ['turbine', 'cairns', 'turbine', 'rocks'], 1], r14: [['hut2', 'boats', 'rest', 'wash'], ['hut2', 'boats', 'locks'], null, 0, 1], r15: [['reeds', 'reeds', 'camp2', 'wash'], ['pump', 'reeds', 'wash'], ['reeds', 'boats', 'reeds', 'wash'], 1, 1] };
+  const ovalLake = (cx, cy, rx, ry, r) => { const n = 11, pts = []; for (let i = 0; i < n; i++) { const a = i / n * 6.2832, m = .82 + r() * .3; pts.push([Math.round(cx + Math.cos(a) * rx * m), Math.round(cy + Math.sin(a) * ry * m)]); } let P2 = pts; for (let k = 0; k < 2; k++) { const q = []; P2.forEach((p, i) => { const b = P2[(i + 1) % P2.length]; q.push([Math.round(p[0] * .75 + b[0] * .25), Math.round(p[1] * .75 + b[1] * .25)], [Math.round(p[0] * .25 + b[0] * .75), Math.round(p[1] * .25 + b[1] * .75)]); }); P2 = q; } return P2; };
+
+  // one map from a shape. T maps the drawing to the real direction of travel.
+  function build(o) {
+    const LK = o.look, r = rng(sid(o.id)), T = o.T, w = o.w, h = o.h, paths = o.paths.map(p => P(p[0], p[1].map(T), p[2])), lines = paths.map(p => lerpPts(p.pts, 8)), keep = o.keep.map(k => [...T(k), k[2] || 34]), props = [], clear = keep.map(k => [k[0], k[1], k[2]]), fields = [], lakes = [], rivers = [], ponds = [];
+    const room = (x, y, m, px, top) => x > px && y > top && x < w - px && y < h - 40 && dist(lines, x, y) > m && keep.every(k => Math.hypot(k[0] - x, k[1] - y) > k[2] + m - 2);
+    const best = (m, px, top, want, tall) => { let b = null; for (let i = 0; i < 260; i++) { const x = Math.round(px + r() * (w - 2 * px)), y = Math.round(top + r() * (h - top - 46)); if (!room(x, y, m, px, top) || (tall && (dist(lines, x, y - tall) < 24 || dist(lines, x - 30, y - tall) < 20 || dist(lines, x + 30, y - tall) < 20 || dist(lines, x, y - tall / 2) < 34))) continue; const d = dist(lines, x, y), s = Math.abs(d - want) + r() * 30; if (!b || s < b[2]) b = [x, y, s, d]; } return b; };
+    (o.props || []).forEach(p => { const q = T([p[1], p[2]]); props.push([p[0], Math.round(q[0]), Math.round(q[1]), ...p.slice(3)]); });
+    if (o.canal) { rivers.push({ id: 'canal', pts: [[-12, 66], [w + 12, 66]], r: [16, 14], m: 14, av: 18 }); keep.push([w * .3, 66, 40], [w * .7, 66, 40]); }
+    if (o.water) { const b = best(66, 96, 84, 90) || best(56, 80, 80, 70); if (b) { const rx = Math.min(104, Math.round(b[3] * 1.05)), ry = Math.min(56, Math.round(b[3] * .62)); lakes.push({ pts: ovalLake(b[0], b[1], rx, ry, r), av: 8, lily: [[b[0] - 20, b[1] + 4], [b[0] + 24, b[1] - 2]] }); [-.6, 0, .6].forEach(k => keep.push([Math.round(b[0] + rx * k), b[1], ry + 14])); clear.push([b[0], b[1] + ry + 8, 26]); } }
+    (o.sets || []).forEach(n => { const S0 = SET[n]; if (!S0) return; const tall = Math.max(...S0[1].map(p => { const a = artOf(p[0]), im = Array.isArray(a) ? a[0] : a; return (im && im.height || 0) - p[2]; })), tl = tall > 48 ? tall : 0, b = best(S0[0] - 4, S0[0] + 20, 84, S0[0] + 8, tl) || best(S0[0] * .8, S0[0], 80, S0[0], tl) || (o.sets.length < 4 && best(S0[0] * .62, S0[0] * .8, 76, S0[0], tl)); if (!b) return; if (S0[2]) fields.push({ r: [b[0] + S0[2][0], b[1] + S0[2][1], b[0] + S0[2][2], b[1] + S0[2][3]], crop: ['wheat', 'veg', 'sprout'][Math.floor(r() * 3)], dir: r() < .5 ? 'h' : 'v' }); S0[1].forEach(p => { if (!artOf(p[0])) return; const f = FOOT[p[0]] || [0, 0]; props.push([p[0], b[0] + p[1], b[1] + p[2], f[0], f[1]].concat(p[0] === 'Z.fire' ? [{ fs: 150 }] : [])); if (p[0] === 'N.millhouse') props.push(['N.sails', b[0] + p[1] + 5, b[1] + p[2] + 1, 0, 0, { fs: 260 }]); }); keep.push([b[0], b[1], S0[0]]); clear.push([b[0], b[1], S0[0]]); });
+    // woods fill the land; the road, the clearings and the lawns on its sunny side stay open
+    const wide = LK.sparse || o.open, mx = i => LK.mix[i % LK.mix.length], F = [[-6, -6, w + 6, 34, mx(0)], [-6, h - 22, w + 6, h + 8, mx(0)]]; if (o.dead) F.push([-6, 34, 26, h - 22, mx(0)], [w - 26, 34, w + 6, h - 22, mx(0)]);
+    lines.forEach((L, k) => L.forEach((q, i) => { if (i % 3) return; const g = wide ? 0 : 12 + 14 * Math.abs(Math.sin(i * .045 + k * 2)); clear.push([q[0], q[1] + 16 + g * .5, 32 + g]); }));
+    if (wide) { for (let i = 0; i < (o.dead ? 5 : 9); i++) { const x = r() * (w - 150), y = 40 + r() * (h - 150), ww = 110 + r() * 130, hh = 60 + r() * 60; F.push({ r: [Math.round(x), Math.round(y), Math.round(x + ww), Math.round(y + hh)], mix: mx(i), ell: 1, gx: 22, gy: 13 }); } }
+    else { const cols = 4, rw = Math.ceil(w / cols); for (let i = 0; i < cols; i++) F.push({ r: [i * rw, 34, i * rw + rw - 10, h - 24], mix: mx(i + 1), gx: 21, gy: 13 }); }
+    const singles = []; for (let i = 0; i < 6 && LK.singles.length; i++) { const b = best(40, 40, 70, 56); if (b) singles.push([b[0], b[1], LK.singles[i % LK.singles.length]]); }
+    const d = { id: o.id, name: o.name, kind: 'route', w, h, ground: LK.speck == null ? (LK.base ? { base: LK.base } : {}) : { base: LK.base, speck: LK.speck }, propAvoid: 1, paths, ponds, lakes, rivers, bg: fields.map(f => ['field', f]).concat([['paths']], rivers.map(q => ['river', q.id]), rivers.length ? [['ripples', ['canal']]] : [], lakes.map((_, i) => ['lake', i])), clear, decor: LK.decor, forests: F, singles, props, keepOut: fields.map(f => [f.r[0] - 4, f.r[1] - 4, f.r[2] + 4, f.r[3] + 8]), inter: o.inter || [], zones: [], enc: LK.enc, exits: o.exits, gates: o.gates || [], start: o.start, npcs: o.npcs || [], road: o.road };
+    if (LK.pathCol) d.pathCol = LK.pathCol; return d;
+  }
+
+  const ROAD = {}, HOME = {};   // HOME[map id] = road
+  DATA.forEach((R, ri) => {
+    const A = MAPDEF[R.after], B = MAPDEF[R.next]; if (!A || !B) { PO.missed.push('road ' + R.id); return; }
+    const out = A.exits.find(e => e.to === R.next), inn = B.exits.find(e => e.to === R.after); if (!out || !inn) { PO.missed.push('road exits ' + R.id); return; }
+    const LK = look(R.like || R.after), X = R.id + 'x', S = R.id + 's', Y = R.y ? R.id + 'y' : null, vert = !!R.vertical, up = R.side === 'n', C = SH[R.kind]; const DR = DRESS[R.id]; LK.sparse = !!DR[3]; if (!LK.enc || !LK.enc.length) LK.enc = (MAPDEF[R.next].enc || []).slice();
+    const k = up ? p => p : p => [p[0], V0 - p[1]], T = vert ? p => { const q = k(p); return [q[1], W0 - q[0]]; } : p => { const q = k(p); return [q[0], q[1]]; }, w = vert ? V0 : W0, h = vert ? W0 : V0;
+    const side = vert ? (up ? 'w' : 'e') : (up ? 'n' : 's'), opp = { n: 's', s: 'n', w: 'e', e: 'w' }[side], fwd = vert ? 'n' : 'e', back = vert ? 's' : 'w', DIRS = { n: 'up', s: 'down', e: 'right', w: 'left' };
+    // the side path: drawn with its way in at the bottom, then turned to face the junction
+    const SW = 640, SVH = 540, ST = opp === 's' ? p => p : opp === 'n' ? p => [p[0], SVH - p[1]] : opp === 'e' ? p => [p[1] / SVH * SW, p[0] / SW * SVH] : p => [(SVH - p[1]) / SVH * SW, p[0] / SW * SVH];
+    const sIn = ST([320, 516]), sClue = [[168, 236], [480, 214], [322, 112]].map(ST), sSpots = { sa: ST([110, 420]), sb: ST([540, 400]) };
+    const armEnd = T([C.arm[C.arm.length - 1][0], 22]), armC = T([C.arm[C.arm.length - 1][0], 0]), av = vert ? armC[1] : armC[0], sC = ST([320, 540]), sv = opp === 'n' || opp === 's' ? sC[0] : sC[1];
+    const xb = T(C.xb), xa = T(C.end), blk = T([926, 300]), who = T([888, 276]), q = T(C.q), post = T(C.post);
+    const main = C.m.map((m, i) => ['road' + i, m]); if (C.c) main.push(['ring', circle(C.c, 28)]);
+    if (R.q.spots && R.q.spots.includes('xb')) { let n = null; main.forEach(m => lerpPts(m[1], 8).forEach(p => { const d = Math.hypot(p[0] - C.xb[0], p[1] - C.xb[1]); if (!n || d < n[2]) n = [p[0], p[1], d]; })); main.push(['trail', [[n[0], n[1]], [(n[0] + C.xb[0]) / 2 + 12, (n[1] + C.xb[1]) / 2], [C.xb[0], C.xb[1]]], [7, 5]]); }
+    const lastA = [Math.round(T([W0 - 24, 300])[0]), Math.round(T([W0 - 24, 300])[1])], firstA = [Math.round(T([24, 300])[0]), Math.round(T([24, 300])[1])], pos = p => p.map(Math.round);
+    const block = R.id === 'r1' ? 'Z.truck' : R.id === 'r5' ? 'Z.tractor' : 'N.roadblock', gate = 'g_' + X, need = { flag: 'rdo_' + R.id };
+    const gr = vert ? [blk[0] - 46, blk[1] - 6, blk[0] + 46, blk[1] + 4] : [blk[0] - 6, blk[1] - 44, blk[0] + 6, blk[1] + 44];
+    const mids = vert ? [270, 330] : [270, 330], oldAt = out.at.slice(), oldDir = out.dir, innDir = inn.dir, aMid = (out.a + out.b) / 2, afterAt = out.side === 'e' ? [A.w - 22, aMid] : [aMid, 24];
+    const EX = [{ side: back, a: mids[0], b: mids[1], to: R.after, at: afterAt.map(Math.round), dir: DIRS[back] }, { side: fwd, a: mids[0], b: mids[1], to: Y || R.next, at: Y ? null : oldAt, dir: Y ? DIRS[fwd] : oldDir, needs: need, msg: R.who + ' is blocking the road. Better talk first.' }, { side, a: Math.round(av - 30), b: Math.round(av + 30), to: S, at: pos(sIn), dir: DIRS[side] }];
+    const mid = R.kind === 'ring' ? (vert ? 'T.blossom' : 'T.blossom') : null;
+    const npcs = [NPCX(R.who, R.hk, Math.round(who[0]), Math.round(who[1]), R.done, { r: 0, dir: DIRS[back], road: R.id }), NPCX(R.q.who, R.q.hk, Math.round(q[0]), Math.round(q[1]), R.q.win, { r: 0, dir: 'down', side: R.id })];
+    MAPDEF[X] = build({ id: X, name: R.x, look: LK, T, w, h, road: R.id, sets: DR[0], canal: R.id === 'r8', water: R.id !== 'r8' && !vert && ri % 2 === 0, paths: main.concat([['arm', C.arm, [11, 9]], ['nook', C.nook, [9, 7]]]), keep: [[...C.end, 40], [...C.xb, 22], [888, 276, 26], [926, 300, 40], [...C.q, 30], [...C.post, 24]].concat(C.c ? [[C.c[0], C.c[1], 46]] : []), exits: EX, start: firstA,
+      props: [['N.signpost', ...C.post, 4, 3], ['N.picnic', C.end[0], C.end[1] + 4, 14, 5]], gates: [{ id: gate, rect: gr.map(Math.round), needs: need, openMsg: 'The road is open' }], npcs,
+      inter: [{ x: Math.round(post[0]), y: Math.round(post[1]), r: 18, lines: R.sign }, { x: Math.round(xa[0]), y: Math.round(xa[1]), r: 20, lines: ['A picnic table with a view. Somebody has carved "the network is people" into it.'] }] });
+    MAPDEF[X].props.push([block, Math.round(blk[0]), Math.round(blk[1]) + (block === 'N.roadblock' ? 8 : 14), 0, 0, { gate }]); if (C.c) { const c = T([C.c[0], C.c[1]]); MAPDEF[X].singles.push([Math.round(c[0]), Math.round(c[1]) + 14, LK.singles[0] || 'oak']); MAPDEF[X].props.push([R.id === 'r12' ? 'Z.snowman' : R.id === 'r3' || R.id === 'r15' ? 'T.bigrock' : 'N.flowerbed', Math.round(c[0]), Math.round(c[1]) + 26, 10, 4]); }
+    MAPDEF[S] = build({ id: S, name: R.s, look: LK, T: ST, w: SW, h: SVH, dead: 1, road: R.id, sets: DR[1], water: !!DR[4], paths: [['in', [[320, 552], [314, 440], [330, 350], [322, 262]]], ['l', [[322, 270], [240, 262], [176, 252]], [9, 7]], ['r', [[322, 270], [410, 250], [474, 230]], [9, 7]], ['t', [[322, 270], [330, 190], [322, 130]], [9, 7]], ['a', [[318, 430], [220, 440], [124, 424]], [7, 5]], ['b', [[318, 420], [430, 424], [528, 404]], [7, 5]]],
+      keep: [[168, 232, 44], [480, 210, 44], [322, 108, 44], [110, 420, 26], [540, 400, 26], [322, 262, 40]], exits: [{ side: opp, a: Math.round(sv - 32), b: Math.round(sv + 32), to: X, at: pos(armEnd), dir: DIRS[opp] }], start: pos(sIn), props: [] });
+    { const d = MAPDEF[S], put = (key, p, dx, dy, a, b, o) => { if (artOf(key)) d.props.push([key, Math.round(p[0] + dx), Math.round(p[1] + dy), a, b].concat(o ? [o] : [])); }; const cc = ST([322, 262]), offs = sClue.map(c => { const l = Math.hypot(c[0] - cc[0], c[1] - cc[1]), u = [(c[0] - cc[0]) / l, (c[1] - cc[1]) / l]; return [u[0] * 28, u[1] * (u[1] > 0 ? 40 : 22)]; }); put(R.land, sClue[2], offs[2][0], offs[2][1], 12, 6); put('N.crates', sClue[0], offs[0][0], offs[0][1], 10, 5); put('Z.toolkit', sClue[1], offs[1][0], offs[1][1], 13, 5); }
+    ROAD[R.id] = { R, X, S, Y, vert, side, fwd, back, clues: sClue.map((p, i) => ({ map: S, x: Math.round(p[0]), y: Math.round(p[1]) + 4, i })), spots: { xa: [X, pos([xa[0], xa[1] - 0])], xb: [X, pos(xb)], sa: [S, pos(sSpots.sa)], sb: [S, pos(sSpots.sb)] } };
+    if (Y) { const YW = 900, YH = 500, b = SH.bend, YT = ri % 2 ? p => [p[0], YH - p[1]] : p => p, dl = YT(b.duel), y0 = 250, nps = []; if (R.duel) nps.push(DUELX(R.duel[0], R.duel[1], Math.round(dl[0]), Math.round(dl[1]), 'left', 'rd_' + R.id, ['basics'], ['#ffb060', '#d88030', '#ffd8a0'], { range: 118, xp: 60, intro: ['There you are! I have walked this stretch all day for a good rival.'], win: ['Ha! Worth the walk.'], lose: ['Better luck on the way back.'], after: ['You again! Good roads to you.', 'Want a practice round?'] }));
+      MAPDEF[Y] = build({ id: Y, name: R.y, look: LK, T: YT, w: YW, h: YH, road: R.id, sets: DR[2], water: ri % 2 === 0 || !!DR[4], paths: [['road', b.m[0]], ['s0', b.spur[0], [8, 6]], ['s1', b.spur[1], [8, 6]]], keep: [[...b.ya, 30], [...b.yb, 30], [...b.duel, 26]], exits: [{ side: 'w', a: y0 - 30, b: y0 + 30, to: X, at: lastA, dir: 'left' }, { side: 'e', a: y0 - 30, b: y0 + 30, to: R.next, at: oldAt, dir: oldDir }], start: [24, y0], npcs: nps, props: [['S.bench', b.yb[0] + 30, b.yb[1] - 8, 11, 4]] });
+      EX[1].at = [24, y0]; ROAD[R.id].spots.ya = [Y, pos(YT(b.ya))]; ROAD[R.id].spots.yb = [Y, pos(YT(b.yb))]; }
+    else if (R.duel) MAPDEF[X].npcs.push(DUELX(R.duel[0], R.duel[1], Math.round(T([210, R.kind === 'zig' ? 196 : 298])[0]), Math.round(T([210, R.kind === 'zig' ? 196 : 298])[1]), DIRS[back], 'rd_' + R.id, ['basics'], ['#ffb060', '#d88030', '#ffd8a0'], { range: 118, xp: 60, intro: ['There you are! I have waited at this junction all day for a good rival.'], win: ['Ha! Worth the wait.'], lose: ['Better luck on the way back.'], after: ['You again! Good roads to you.', 'Want a practice round?'] }));
+    // join the maps up. If the old route was already laid out, its arrival point in the town is already in the town's own scale.
+    const last = Y || X; if (A._arr) MAPDEF[last]._arr = 1; out.to = X; out.at = firstA; out.dir = DIRS[fwd]; inn.to = last; inn.at = Y ? [900 - 24, 250] : lastA; inn.dir = innDir || DIRS[back];
+    [X, S, Y].forEach(m => { if (m) HOME[m] = R.id; }); const ci = CHAIN.indexOf(R.after); if (ci >= 0) CHAIN.splice(ci + 1, 0, ...[X, Y].filter(Boolean));
+    const AU2 = window.NSAudio; if (AU2 && AU2.TRACK_FOR_MAP) [X, S, Y].forEach(m => { if (!m) return; AU2.TRACK_FOR_MAP[m] = AU2.trackForMap(R.like || R.after); AU2.AMBIENCE_FOR_MAP[m] = AU2.ambienceForMap(R.like || R.after); });
+  });
+  PO.roads = ROAD;
+  // whoever has been in the next city already (or finished the story) is never stopped
+  const letBy = () => { const fin = !qState().ch; Object.values(ROAD).forEach(D2 => { if (!fl('rdo_' + D2.R.id) && (fin || fl('visited_' + D2.R.next))) st.flags['rdo_' + D2.R.id] = 1; }); }; letBy();
+
+  // ---------------------------------------------------------------- marks on the ground
+  const mk = (rows, pal2) => { const c = cv(rows[0].length, rows.length); spr(c.getContext('2d'), 0, 0, rows, pal2); return c; };
+  const MARK = ['.ooooo.', 'oyyyyyo', 'oyyoyyo', 'oyyoyyo', 'oyyyyyo', 'oyyoyyo', '.oyyyo.', '..oyo..', '...o...'], gem = [mk(['...o...', '..owo..', '.owcwo.', 'owcccwo', '.owcwo.', '..owo..', '...o...'], { o: '#1a4a6a', w: '#ffffff', c: '#5ae0ff' }), mk(['.......', '...o...', '..owo..', '.owcwo.', '..owo..', '...o...', '.......'], { o: '#1a4a6a', w: '#ffffff', c: '#5ae0ff' })], mark = mk(MARK, { o: '#4a2a10', y: '#ffd60a' }), mark2 = mk(['.......'].concat(MARK.slice(0, 8)), { o: '#4a2a10', y: '#ffe45a' });
+  const bm0 = buildMap; buildMap = function (def) { const sc = bm0.apply(this, arguments); if (def.road && ROAD[def.road]) { sc.clues = []; const D2 = ROAD[def.road], put = (x, y, fr, on, id) => { const o = { img: fr[0], fa: fr, fs: 380, x: x - 3, y: y - 34, sy: y + 40, tk: '', on }; if (id) o.y = y - 9; sc.objs.push(o); sc.clues.push({ x, y, o, on, id }); };
+    D2.clues.forEach(c => { if (c.map === def.id) put(c.x, c.y, [mark, mark2], () => cnt('rd_' + def.road) >= 1 && !fl('rdc_' + def.road + c.i), null); });
+    if (D2.R.q.type === 'fetch') D2.R.q.spots.forEach(s => { const p = D2.spots[s]; if (p && p[0] === def.id) put(p[1][0], p[1][1], gem, () => cnt('rs_' + def.road) === 1 && !fl('rq_' + def.road + '_' + s), s); });
+    (sc.npcs || []); marks(sc); } return sc; };
+  const marks = sc => { if (sc && sc.clues) sc.clues.forEach(c => { c.o.hide = !c.on(); }); };
+  // a small "!" over the two people who need you
+  const NM = {}; const sn0 = spawnMapNpcs; spawnMapNpcs = function (sc, def) { sn0.apply(this, arguments); if (!def.road) return; sc.npcs.forEach(n => { if (!n.road && !n.side) return; const id = n.road || n.side, o = { img: mark, fa: [mark, mark2], fs: 380, x: Math.round(n.x) - 3, y: Math.round(n.y) - 52, sy: n.y + 60, tk: '' }; sc.objs.push(o); sc.clues.push({ x: -999, y: -999, o, on: n.road ? () => !fl('rd_' + id) && (cnt('rd_' + id) === 0 || found(id) === 3) : () => !fl('rs_' + id) && (cnt('rs_' + id) === 0 || (ROAD[id].R.q.type === 'fetch' && left(id) === 0)) }); }); marks(sc); };
+  const redo = () => { Object.keys(HOME).forEach(m => marks(MAPS[m])); }, found = id => [0, 1, 2].filter(i => fl('rdc_' + id + i)).length, left = id => ROAD[id].R.q.spots.filter(s => !fl('rq_' + id + '_' + s)).length;
+
+  // ---------------------------------------------------------------- the road story
+  const lvl = n => n < 18 ? 1 : n < 36 ? 2 : 3, reward = (id, xp, cr) => { addXP(xp); st.shards += 2; if (st.flags.t3c33_done || cnt('credits')) st.cnt.credits = cnt('credits') + cr; hudUp(); save(); };
+  function roadTalk(id) {
+    const D2 = ROAD[id], R = D2.R, s = cnt('rd_' + id), n = found(id);
+    if (fl('rd_' + id)) return speak(R.who, R.done);
+    if (s === 0) return speak(R.who, R.start, () => { st.cnt['rd_' + id] = 1; redo(); save(); AU('sfx', 'quest'); say('Road story: ' + R.title); speak('Bit', ['Three things to look at in ' + R.s + '. I will mark them for you.']); hudUp(); });
+    if (n < 3) return speak(R.who, [n ? 'You found something already? There must be more in ' + R.s + '.' : R.s + ' is just off the junction, ' + ({ n: 'north', s: 'south', e: 'east', w: 'west' })[D2.side] + ' of here.', 'Looked at ' + n + ' of 3.']);
+    if (s === 1) return ask(id); game(id);
+  }
+  function choose(who, q, opts, ok, no, yes) { const ord = shuf(opts.map((_, i) => i)), wrong = opts.map((_, i) => i).filter(i => i !== ok); speak(who, [q], null, { choices: ord.map(i => ({ label: opts[i], next: () => { if (i === ok) { AU('sfx', 'correct'); yes(); } else { AU('sfx', 'wrong'); speak(who, [Array.isArray(no) ? no[wrong.indexOf(i)] || no[0] : no], () => choose(who, q, opts, ok, no, yes)); } } })) }); }
+  function ask(id) { const R = ROAD[id].R; choose(R.who, R.ask, R.opt, R.ok, R.no, () => { st.cnt['rd_' + id] = 2; save(); speak(R.who, R.yes, () => game(id)); }); }
+  // the borrowed games speak of other people and places: on the road they use this road's names
+  const WORDS = { r3: [[/\bTam\b/g, 'Kai'], [/\btam(?=[.@_])/g, 'kai']], r6: [[/Fernwick farmhouse/g, 'The ranger camp'], [/farmhouse/g, 'camp']], r15: [[/power station/g, 'pump house']] };
+  function reword(id) { const W = WORDS[id]; if (!W) return () => {}; const fix = n => { if (n.nodeType === 3) { let t = n.data; W.forEach(w => { t = t.replace(w[0], w[1]); }); if (t !== n.data) n.data = t; } else if (n.childNodes) n.childNodes.forEach(fix); }; const mo = new MutationObserver(L => L.forEach(m => m.type === 'characterData' ? fix(m.target) : m.addedNodes.forEach(fix))); mo.observe(document.body, { childList: true, subtree: true, characterData: true }); return () => mo.disconnect(); }
+  const KIND = { whack: 'worm', phish: 'phish', accounts: 'spyware', scamcall: 'phish', firewall: 'botnet', smarthome: 'botnet', directory: 'redirector', wire: 'sniffer', hashmatch: 'collider', loghunt: 'spyware', injlab: 'injector', rulewriter: 'beacon', cipher: 'ransomware', stepdebug: 'obfuscator', cloudconsole: 'bucketleech', plantpanel: 'overloader' };
+  function run(g, o, done) { const api = gameApi(g); if (!api) { say('That game is not loaded'); return done({ win: true }); } const kd = KIND[g] || 'worm', m = MALWARE.find(x => x[0] === kd); o = Object.assign({ level: 1, lives: 3, embedded: true, backLabel: 'Back to the road', malware: { name: m ? m[1] : 'Malware', kind: kd }, questions: PO.pool() }, o); busy = true; stopInput(); battleAudio(trackOfGame(g, false), 200); let ended = false; o.onEnd = r => { if (ended) return; ended = true; r = r || {}; busy = false; cooldown = 10; t1.last = null; st.ok += r.correct || 0; st.bad += r.wrong || 0; audioHere(); hudUp(); save(); done(r); }; t1.last = { name: g, opts: o }; try { api.start(o); } catch (e) { console.error(e); busy = false; t1.last = null; audioHere(); say('That game failed to start'); } }
+  function game(id) { const R = ROAD[id].R; speak('Bit', [s1(R)], () => { const off = reword(id); run(R.game, { network: R.title, level: lvl(R.ch) }, r => { off(); if (!r.win) return speak(R.who, ['Not yet. Take a breath, then we try again.']); speak(R.who, R.win, () => { setFlag('rd_' + id); setFlag('rdo_' + id); reward(id, 60 + R.ch * 4, 15); AU('jingle', 'victory'); say('Road story done: ' + R.title); redo(); }); }); }); }
+  const s1 = R => ({ whack: 'It is in the tablet. Ready when you are. Whack it before it hides again.', phish: 'Sort these with me: real ones left alone, traps thrown out.', cipher: 'A small cipher. Turn it until it reads like words.', firewall: 'Hold the gate. Good traffic in, everything else out.' })[R.game] || 'I have a connection. Let us put this right.';
+
+  // ---------------------------------------------------------------- side quests
+  function sideTalk(id) {
+    const Q = ROAD[id].R.q, s = cnt('rs_' + id); if (fl('rs_' + id)) return speak(Q.who, [Q.win[Q.win.length - 1]]);
+    if (s === 0) return speak(Q.who, Q.intro, null, { choices: [{ label: 'I will help', next: () => { st.cnt['rs_' + id] = 1; redo(); save(); AU('sfx', 'quest'); say('Side quest: ' + Q.title); if (Q.type === 'judge') judge(id, 0); else speak('Bit', ['I will keep my sensors open. Small things glitter when I am close.']); } }, { label: 'Not now' }] });
+    if (Q.type === 'judge') return judge(id, 0); const n = left(id); if (n) return speak(Q.who, [n === 1 ? 'Only one more to find!' : n + ' still missing. Try the ends of the small paths.']); finish(id);
+  }
+  function judge(id, i) { const Q = ROAD[id].R.q; if (i >= Q.qs.length) return finish(id); const q = Q.qs[i]; choose(Q.who, q[0], q[1], q[2], 'Hmm. Are you sure? Think of what could go wrong. ' + (i ? '' : 'I will ask again.'), () => speak(Q.who, [q[3]], () => judge(id, i + 1))); }
+  function finish(id) { const R = ROAD[id].R; speak(R.q.who, R.q.win, () => { setFlag('rs_' + id); reward(id, 35 + R.ch * 2, 8); AU('sfx', 'item'); say('Side quest done: ' + R.q.title); redo(); }); }
+
+  const tt0 = t1Talk; t1Talk = function (n) { if (n && n.road && HOME[scn.id] === n.road) { roadTalk(n.road); return true; } if (n && n.side && HOME[scn.id] === n.side) { sideTalk(n.side); return true; } return tt0(n); };
+  const act0 = action; action = function () { if (!busy && !menuOpen && !talk && !wlock && scn.clues && HOME[scn.id]) { const v = DV[pl.dir], tx = pl.x + v[0] * 9, ty = pl.y + v[1] * 9; const c = scn.clues.filter(q => q.on() && q.x > 0).map(q => [Math.min(Math.hypot(q.x - tx, q.y - ty), Math.hypot(q.x - pl.x, q.y - pl.y)), q]).filter(q => q[0] < 26).sort((a, b) => a[0] - b[0])[0]; if (c) return pickUp(c[1]); } return act0(); };
+  function pickUp(c) { const id = HOME[scn.id], R = ROAD[id].R; if (c.id) { speak('', [R.q.each], () => { setFlag('rq_' + id + '_' + c.id); redo(); AU('sfx', 'item'); const n = left(id); say(n ? R.q.title + ': ' + n + ' to go' : 'All found. Back to ' + R.q.who); }); return; }
+    const i = ROAD[id].clues.findIndex(q => Math.abs(q.x - c.x) < 2 && Math.abs(q.y - c.y) < 2), t = R.clues[i]; speak('', [t[0]], () => speak('Bit', [t[1]], () => { setFlag('rdc_' + id + i); redo(); const n = found(id); hudUp(); if (n >= 3) speak('Bit', ['That is all of it. Back to ' + R.who + '.']); else say('Clue ' + n + ' of 3'); })); }
+
+  // ---------------------------------------------------------------- Bit knows the way
+  const LINE = ['portHaven', 'route1', 'millbrook', 'route2', 'brightwater', 'route3', 'saltmere', 'route4', 'copperline', 'route5', 'fernwick', 'route6', 'scholarsReach', 'route7', 'crossway', 'route8', 'mintford', 'route9', 'lumenBay', 'route11', 'beaconridge', 'route12', 'frostgate', 'gearworks', 'route13', 'skyreach', 'route14', 'voltmoor', 'route15', 'miragecity', 'blackroute', 'nullisle'];
+  const hn0 = hintNow; hintNow = function () { const here = scn && !scn.indoor && scn.id, id = here && HOME[here]; if (!id) return hn0(); const D2 = ROAD[id], R = D2.R, q = qState(), DN = { n: 'north', s: 'south', e: 'east', w: 'west' };
+    if (!fl('rd_' + id) && (!fl('rdo_' + id) || cnt('rd_' + id))) { const s = cnt('rd_' + id), n = found(id); if (s && n < 3) return here === D2.S ? 'Look at the marked spots. ' + n + ' of 3 so far.' : R.s + ' is ' + DN[D2.side] + ' of the junction. Three things to look at there.'; if (!s) return here === D2.X ? 'The road ' + DN[D2.fwd] + ' is blocked. Talk to ' + R.who + '.' : 'Back to the junction first.'; return 'We have it all. Go back to ' + R.who + '.'; }
+    if (here === D2.S) return 'Nothing more to do here. The junction is ' + DN[{ n: 's', s: 'n', e: 'w', w: 'e' }[D2.side]] + '.'; if (!q.ob) return hn0(); const ch = chOf(q.ch.id), o = ch && ch.objs && ch.objs[q.oi], to = (o && o.at) || (ch && ch.place), t = LINE.indexOf(to === 'hollowPines' || to === 'route10' ? 'lumenBay' : to), a = LINE.indexOf(R.after === 'route10' ? 'lumenBay' : R.after); if (id === 'r10') return 'Travel ' + (to === 'hollowPines' ? 'north' : 'south') + ' to ' + ((MAPDEF[to] || {}).name || 'town') + '. ' + q.ob.text + '.'; if (t < 0 || a < 0) return hn0(); return 'Travel ' + DN[t > a ? D2.fwd : D2.back] + ' to ' + (MAPDEF[to] || {}).name + '. ' + q.ob.text + '.'; };
+
+  // the mission page lists the road story and side quest you are on
+  const mt0 = missionTab; missionTab = function (add) { mt0(add); const on = Object.keys(ROAD).filter(id => (cnt('rd_' + id) && !fl('rd_' + id)) || (cnt('rs_' + id) && !fl('rs_' + id))), dn = Object.keys(ROAD).filter(id => fl('rd_' + id)).length, ds2 = Object.keys(ROAD).filter(id => fl('rs_' + id)).length; add('h3', 'On the road'); on.forEach(id => { const D2 = ROAD[id], R = D2.R; if (cnt('rd_' + id) && !fl('rd_' + id)) add('p', R.title + ': ' + (found(id) < 3 ? 'look around ' + R.s + ', ' + found(id) + ' of 3' : 'go back to ' + R.who)); if (cnt('rs_' + id) && !fl('rs_' + id)) add('p', R.q.title + ': ' + (R.q.type === 'fetch' ? (left(id) ? left(id) + ' ' + R.q.what + (left(id) > 1 ? 's' : '') + ' to find' : 'go back to ' + R.q.who) : 'talk to ' + R.q.who)); }); add('p', 'Road stories: ' + dn + ' of ' + Object.keys(ROAD).length + '.  Side quests: ' + ds2 + ' of ' + Object.keys(ROAD).length + '.', 'soft'); };
+
+  // a phone keeps only the last few of these maps in memory
+  const used = [], go0 = go; go = function (to, at, o) { if (to && HOME[to.id]) { letBy(); applyAllGates(); const i = used.indexOf(to.id); if (i >= 0) used.splice(i, 1); used.push(to.id); while (used.length > 7) { const old = used.shift(); if (MAPS[old] && MAPS[old] !== scn && MAPS[old] !== to && (st.loc || {}).map !== old) delete MAPS[old]; } } return go0(to, at, o); };
+  // a save made on one of these roads: the base game did not know the map yet when it started
+  if (st.loc && HOME[st.loc.map] && scn.id !== st.loc.map) { const m = getMap(st.loc.map); if (m) { scn = m; pl.x = st.loc.x; pl.y = st.loc.y; pl.dir = st.loc.dir || 'down'; if (blockedBox(m, pl.x, pl.y)) { pl.x = m.start[0]; pl.y = m.start[1]; } for (const t of trail) { t[0] = pl.x; t[1] = pl.y; } fit(); hudUp(); } }
+  applyAllGates();
+});
