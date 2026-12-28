@@ -3402,3 +3402,51 @@ window.NS_ROADS = [
   if (st.loc && HOME[st.loc.map] && scn.id !== st.loc.map) { const m = getMap(st.loc.map); if (m) { scn = m; pl.x = st.loc.x; pl.y = st.loc.y; pl.dir = st.loc.dir || 'down'; if (blockedBox(m, pl.x, pl.y)) { pl.x = m.start[0]; pl.y = m.start[1]; } for (const t of trail) { t[0] = pl.x; t[1] = pl.y; } fit(); hudUp(); } }
   applyAllGates();
 });
+
+/* ---- pf_shell.js ---- */
+/* Polish pack: the page around the game. (1) the whole screen on every phone, whatever the phone reports while it turns; (2) one save = one hero: no second choice, no second naming;
+ * (3) tools for testing stay out of the player's menu; (4) a new version is picked up by itself. */
+(function () {
+  const s = document.createElement('style'); s.id = 'ns-shell'; s.textContent = [
+    'html{-webkit-text-size-adjust:100%;text-size-adjust:100%}',                       // iPhones enlarge long text by themselves after a turn
+    '#stage>#c{width:100%!important;height:100%!important}',                           // the picture always fills its frame, even before it is measured again
+    '#rot{top:-140px;bottom:-140px;left:-140px;right:-140px;padding:164px}',           // home-screen apps report a page shorter than the screen
+    '@media (orientation:portrait) and (pointer:coarse){html,body{background:#06121f}#stage,#title,#cover,#menu,#zone,#stick,#btnA,#btnB,#clockpill,#hint{visibility:hidden!important}}',
+    '#menuBtn{left:max(8px,calc(var(--sl) - 12px))}#bitBtn{left:max(62px,calc(var(--sl) + 42px))}#bubble{left:max(8px,calc(var(--sl) - 12px))}#toast{right:max(10px,calc(var(--sr) - 12px))}',
+    'body:not(.lefty) #stick{left:max(26px,calc(var(--sl) - 8px))}body.lefty #stick{right:max(26px,calc(var(--sr) - 8px))}',
+    '#menu{padding-left:max(14px,var(--sl));padding-right:max(14px,var(--sr))}',
+    '#mtabs button[data-tab=games]{display:none!important}',
+    '#title.nsback .tcards button:not(.sel),#title.nsback #tnl{display:none!important}#title.nsback .tcard{pointer-events:none}'
+  ].join('\n'); document.head.appendChild(s);
+  // a new version: take it at once on the title screen, otherwise the next time the player comes back to the game
+  const sw = navigator.serviceWorker; if (!sw || !location.protocol.startsWith('http')) return; let had = !!sw.controller, due = false, done = false;
+  const calm = () => { const P = window.NS_POLISH; if (!P || !P.ev) return false; try { return P.ev('!title.hidden||(!busy&&!talk&&!menuOpen&&!wlock)'); } catch (e) { return false; } };
+  const take = back => { if (!due || done) return; const T = document.getElementById('title'); if (!(T && !T.hidden) && !back) return; if (document.activeElement && document.activeElement.id === 'tname') return; if (!calm()) return; done = true; try { if (T && T.hidden) NS_POLISH.ev('save()'); } catch (e) {} location.reload(); };
+  sw.addEventListener('controllerchange', () => { if (!had) { had = true; return; } due = true; take(false); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible') return; if (due) return take(true); sw.getRegistration().then(r => r && r.update()).catch(() => {}); });
+})();
+(window.NS_PACKS = window.NS_PACKS || []).push(function polishShell() {
+  const PO = window.NS_POLISH, has = () => !!(st.name && (st.started || st.m > 0 || st.xp > 0 || st.lvl > 1 || Object.keys(st.flags || {}).some(f => !/^(visited_portHaven|rdo_)/.test(f)))) || st.xp > 0 || st.lvl > 1 || st.m > 0;
+  // the picture and its frame must agree; looked at four times a second, whatever events the phone sends
+  let fw = 0, fh = 0; setInterval(() => { const r = stage.getBoundingClientRect(); if (!r.width || !r.height) return; const off = Math.abs(cvs.width / cvs.height - r.width / r.height) > .02; if (off || Math.abs(r.width - fw) > 1 || Math.abs(r.height - fh) > 1) { fw = r.width; fh = r.height; fit(); porLayout(); } }, 250);
+
+  // ---------------------------------------------------------------- one save, one hero
+  const sub = $('tsub'), sub0 = sub.textContent, go1 = tStart.textContent;
+  function dress() {
+    const b = has(); title.classList.toggle('nsback', b); document.querySelectorAll('#title button[data-hero]').forEach(x => { x.disabled = b && x.dataset.hero !== st.hero; }); if (!b) { sub.textContent = sub0; tStart.textContent = go1; return; }
+    tPick = st.hero === 'girl' ? 'girl' : 'boy'; tName.value = nm(); tSel(tPick); tName.value = nm(); const q = qState(); sub.textContent = 'Welcome back, ' + nm() + '. ' + (q.ch ? 'Chapter ' + q.ch.id + ': ' + (q.ch.title || q.ch.name || '') : 'Level ' + st.lvl); tStart.textContent = 'Continue';
+  }
+  const ts0 = tSel; tSel = function (k) { return ts0(has() ? (st.hero === 'girl' ? 'girl' : 'boy') : k); };
+  tStart.addEventListener('click', e => { if (has()) { tPick = st.hero === 'girl' ? 'girl' : 'boy'; tName.value = nm(); } else setTimeout(() => { if (title.hidden) { st.started = 1; save(); } }, 0); }, true);
+  dress(); document.addEventListener('nscoverdone', dress);
+
+  // ---------------------------------------------------------------- the menu without test tools; the hero is fixed; Reset really starts again
+  const om0 = openMenu; openMenu = function (t) { if (t === 'games') t = 'mission'; if (tab === 'games') tab = 'mission'; return om0(t); };
+  const KEEP = ['fast', 'lefty', 'motion', 'wild', 'quizDuels', 'noTime'];
+  const dt0 = drawTab; drawTab = function () {
+    if (tab === 'games') tab = 'mission'; const r = dt0.apply(this, arguments); if (tab !== 'settings') return r;
+    mbody.querySelectorAll('.srow').forEach(w => { const l = w.firstChild && w.firstChild.textContent; if (l === 'Hero' || l === 'Demo: open all roads') w.remove(); else if (l === 'Saved progress') { const b = w.querySelector('button'); if (b && resetArm) b.addEventListener('click', e => { e.stopImmediatePropagation(); wipe(); }, true); } }); return r;
+  };
+  function wipe() { const o = {}; KEEP.forEach(k => { if (st[k] !== undefined) o[k] = st[k]; }); try { localStorage.setItem(SAVE, JSON.stringify(o)); Storage.prototype.setItem = function () {}; } catch (e) {} location.reload(); }
+  PO.shell = { has, dress, wipe };
+});
